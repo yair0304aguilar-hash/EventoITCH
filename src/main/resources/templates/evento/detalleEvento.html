@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/fragmentos :: head}"></head>
+<body class="d-flex min-vh-100">
+
+	<nav th:replace="~{fragments/fragmentos :: sidebar}"></nav>
+
+	<div class="flex-grow-1 d-flex flex-column bg-body-tertiary"
+		style="min-width: 0;">
+		<header th:replace="~{fragments/fragmentos :: topbar}"></header>
+
+		<main class="p-4 flex-grow-1">
+			<div class="container-fluid">
+				<div class="row justify-content-center">
+					<div class="col-lg-8 col-md-10">
+
+						<!-- Encabezado Dasher -->
+						<div class="card text-white border-0 shadow-sm mb-4 rounded-4"
+							style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+							<div
+								class="card-body p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+								<h3 class="mb-0 fw-bold" style="letter-spacing: 1px;">
+									<i class="bi bi-calendar-event-fill text-success me-2"></i>Detalle
+									del Evento
+								</h3>
+								<a th:href="@{/evento/listarevento}"
+									class="btn btn-outline-light fw-semibold shadow-sm"> <i
+									class="bi bi-arrow-left me-1"></i> Regresar a la Lista
+								</a>
+							</div>
+						</div>
+
+						<div class="card shadow-sm border-0 bg-body">
+							<div class="card-header bg-transparent py-3"
+								th:style="'border-bottom: 4px solid ' + ${evento.categoria.colorIdentificador} + ';'">
+								<h4 class="card-title text-body mb-0 fw-bold text-center">
+									<i class="bi bi-star-fill text-warning me-2"></i> <span
+										th:text="${evento.titulo}">Título del Evento</span>
+								</h4>
+							</div>
+
+							<div class="card-body p-4 p-md-5">
+								<ul
+									class="list-group list-group-flush border rounded shadow-sm mb-4">
+
+									<li
+										class="list-group-item d-flex justify-content-between align-items-center px-4 py-3 bg-body-tertiary">
+										<span class="fw-bold text-muted"><i
+											class="bi bi-hash me-2"></i>ID Evento:</span> <span
+										class="badge bg-primary rounded-pill fs-6 px-3"
+										th:text="${evento.id}"></span>
+									</li>
+
+									<li
+										class="list-group-item d-flex justify-content-between align-items-center px-4 py-3 bg-body">
+										<span class="fw-bold text-muted"><i
+											class="bi bi-tags me-2"></i>Categoría:</span> <span
+										class="badge rounded-pill fs-6 px-3 shadow-sm"
+										th:style="'background-color: ' + ${evento.categoria.colorIdentificador} + '; color: #fff;'"
+										th:text="${evento.categoria.nombre}"> </span>
+									</li>
+
+									<li
+										class="list-group-item d-flex justify-content-between align-items-center px-4 py-3 bg-body-tertiary">
+										<span class="fw-bold text-muted"><i
+											class="bi bi-geo-alt me-2"></i>Espacio Asignado:</span> <span
+										class="fw-bold text-body fs-6"
+										th:text="${evento.espacio.nombre}"></span>
+									</li>
+
+									<li th:if="${agenda != null}"
+										class="list-group-item d-flex justify-content-between align-items-center px-4 py-3 bg-body">
+										<span class="fw-bold text-muted"><i
+											class="bi bi-calendar-range me-2"></i>Fecha Programada:</span> <span
+										class="fw-bold text-success fs-6"> <span
+											th:if="${agenda.fechaInicio.isEqual(agenda.fechaFin)}"
+											th:text="${#temporals.format(agenda.fechaInicio, 'dd/MM/yyyy')}"></span>
+											<span
+											th:unless="${agenda.fechaInicio.isEqual(agenda.fechaFin)}"
+											th:text="'Del ' + ${#temporals.format(agenda.fechaInicio, 'dd/MM/yyyy')} + ' al ' + ${#temporals.format(agenda.fechaFin, 'dd/MM/yyyy')}"></span>
+									</span>
+									</li>
+
+									<li th:if="${agenda != null and agenda.horaInicio != null}"
+										class="list-group-item d-flex justify-content-between align-items-center px-4 py-3 bg-body-tertiary">
+										<span class="fw-bold text-muted"><i
+											class="bi bi-clock me-2"></i>Horario:</span> <span
+										class="fw-bold text-body fs-6"
+										th:text="${agenda.horaInicio} + ' - ' + ${agenda.horaFin} + ' hrs'"></span>
+									</li>
+
+									<li
+										class="list-group-item d-flex justify-content-between align-items-center px-4 py-3 bg-body">
+										<span class="fw-bold text-muted"><i
+											class="bi bi-people me-2"></i>Cupo Máximo:</span> <span
+										class="badge bg-info bg-opacity-10 text-info border border-info-subtle rounded-pill px-3 py-2 fs-6"
+										th:text="${evento.cupoMaximo} + ' Participantes'"></span>
+									</li>
+
+									<li
+										class="list-group-item d-flex justify-content-between align-items-center px-4 py-3 bg-body-tertiary">
+										<span class="fw-bold text-muted"><i
+											class="bi bi-tree me-2"></i>¿Es al aire libre?:</span> <span
+										th:if="${evento.esAlAireLibre}" class="text-success fw-bold">
+											<i class="bi bi-check-circle me-1"></i> Sí
+									</span> <span th:unless="${evento.esAlAireLibre}"
+										class="text-danger fw-bold"> <i
+											class="bi bi-x-circle me-1"></i> No
+									</span>
+									</li>
+
+									<li
+										class="list-group-item d-flex justify-content-between align-items-center px-4 py-3 bg-body">
+										<span class="fw-bold text-muted"><i
+											class="bi bi-activity me-2"></i>Estado del Evento:</span> <span
+										class="badge bg-secondary rounded-pill px-3 py-2 fs-6"
+										th:text="${evento.estado}"></span>
+									</li>
+
+								</ul>
+
+								<div class="mt-4 p-4 bg-body-tertiary rounded border">
+									<h6 class="fw-bold text-primary mb-2">
+										<i class="bi bi-card-text me-1"></i>Descripción
+									</h6>
+									<p class="card-text text-muted fs-6 mb-0"
+										th:text="${evento.descripcion}"></p>
+								</div>
+							</div>
+						</div>
+
+					</div>
+				</div>
+			</div>
+		</main>
+
+		<footer th:replace="~{fragments/fragmentos :: pie-pagina}"></footer>
+	</div>
+</body>
+</html>

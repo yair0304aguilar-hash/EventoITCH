@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/fragmentos :: head}"></head>
+<body class="d-flex min-vh-100">
+
+	<nav th:replace="~{fragments/fragmentos :: sidebar}"></nav>
+
+	<div class="flex-grow-1 d-flex flex-column bg-body-tertiary"
+		style="min-width: 0;">
+		<header th:replace="~{fragments/fragmentos :: topbar}"></header>
+
+		<main class="p-4 flex-grow-1">
+			<div class="container-fluid">
+				<div class="row justify-content-center">
+					<div class="col-lg-8 col-md-10">
+
+						<!-- Encabezado Dasher -->
+						<div class="card text-white border-0 shadow-sm mb-4 rounded-4"
+							style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+							<div
+								class="card-body p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+								<h3 class="mb-0 fw-bold" style="letter-spacing: 1px;">
+									<i class="bi bi-building-add text-success me-2"></i>Registrar /
+									Editar Espacio
+								</h3>
+								<a th:href="@{/espacio/listaEspacio}"
+									class="btn btn-outline-light fw-semibold shadow-sm"> <i
+									class="bi bi-arrow-left me-1"></i> Regresar
+								</a>
+							</div>
+						</div>
+
+						<div class="card shadow-sm border-0 bg-body">
+							<div class="card-body p-4 p-md-5">
+								<form th:action="@{/espacio/guardar}" method="POST"
+									enctype="multipart/form-data" th:object="${espacio}">
+									<input type="hidden" th:field="*{id}"> <input
+										type="hidden" th:field="*{fotoLugar}">
+
+									<div class="row g-3">
+										<!-- Nombre -->
+										<div class="col-md-12 mb-3">
+											<label for="nombre" class="form-label fw-bold text-muted">Nombre
+												del Espacio</label> <input type="text" class="form-control"
+												id="nombre" th:field="*{nombre}"
+												placeholder="Ej. Auditorio Principal" required>
+										</div>
+
+										<div class="col-md-6 mb-3">
+											<label for="tipo" class="form-label fw-bold text-muted">Tipo</label>
+											<select class="form-select" id="tipo" th:field="*{tipo}">
+												<option value="AULA">Aula</option>
+												<option value="AUDITORIO">Auditorio</option>
+												<option value="CANCHA">Cancha</option>
+												<option value="LABORATORIO">Laboratorio</option>
+											</select>
+										</div>
+										<div class="col-md-6 mb-3">
+											<label for="capacidad" class="form-label fw-bold text-muted">Capacidad
+												(Personas)</label> <input type="number" class="form-control"
+												id="capacidad" th:field="*{capacidad}" required min="1">
+										</div>
+
+										<div class="col-md-8 mb-3">
+											<label for="ubicacionFisica"
+												class="form-label fw-bold text-muted">Ubicación
+												Física</label> <input type="text" class="form-control"
+												id="ubicacionFisica" th:field="*{ubicacionFisica}"
+												placeholder="Ej. Edificio B, Planta Baja">
+										</div>
+										<div class="col-md-4 mb-3 d-flex align-items-center pt-md-4">
+											<div class="form-check form-switch fs-5">
+												<input class="form-check-input" type="checkbox"
+													id="esAlAireLibre" th:field="*{esAlAireLibre}"> <label
+													class="form-check-label fw-bold text-body fs-6 ms-2"
+													for="esAlAireLibre">¿Es al aire libre?</label>
+											</div>
+										</div>
+
+										<div class="col-md-6 mb-3">
+											<label for="estadoEspacio"
+												class="form-label fw-bold text-muted">Disponibilidad</label>
+											<select class="form-select" id="estadoEspacio"
+												th:field="*{estadoEspacio}">
+												<option value="DISPONIBLE">Disponible</option>
+												<option value="MANTENIMIENTO">Mantenimiento</option>
+											</select>
+										</div>
+										<div class="col-md-6 mb-3">
+											<label for="estado" class="form-label fw-bold text-muted">Estatus
+												(Sistema)</label> <select class="form-select" id="estado"
+												th:field="*{estado}">
+												<option value="1">Activo</option>
+												<option value="0">Inactivo</option>
+											</select>
+										</div>
+
+										<div class="col-md-12 mb-3">
+											<label for="archivoImagen"
+												class="form-label fw-bold text-muted">Foto del Lugar</label>
+											<input type="file" class="form-control" id="archivoImagen"
+												name="archivoImagen" accept="image/png, image/jpeg">
+										</div>
+									</div>
+
+									<hr class="my-4">
+									<div class="d-flex justify-content-end gap-2">
+										<a th:href="@{/espacio/listaEspacio}"
+											class="btn btn-outline-secondary px-4 fw-semibold">Cancelar</a>
+										<button type="submit"
+											class="btn btn-primary px-4 fw-bold shadow-sm">
+											<i class="bi bi-save me-2"></i>Guardar Espacio
+										</button>
+									</div>
+								</form>
+							</div>
+						</div>
+
+					</div>
+				</div>
+			</div>
+		</main>
+
+		<footer th:replace="~{fragments/fragmentos :: pie-pagina}"></footer>
+	</div>
+</body>
+</html>

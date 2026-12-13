@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/fragmentos :: head}"></head>
+
+<body class="d-flex min-vh-100">
+
+	<!-- Menú lateral -->
+	<nav th:replace="~{fragments/fragmentos :: sidebar}"></nav>
+
+	<!-- Contenedor principal -->
+	<div class="flex-grow-1 d-flex flex-column bg-body-tertiary"
+		style="min-width: 0;">
+
+		<!-- Barra superior -->
+		<header th:replace="~{fragments/fragmentos :: topbar}"></header>
+
+		<main class="p-4 flex-grow-1">
+			<div class="container-fluid">
+
+				<!-- Banner Principal -->
+				<div class="card text-white border-0 shadow-sm mb-5 rounded-4"
+					style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+					<div class="card-body p-5 text-center">
+						<span
+							class="badge bg-success bg-opacity-25 text-success border border-success-subtle px-3 py-2 mb-3">
+							Instituto Tecnológico de Chilpancingo </span>
+						<h1 class="display-5 fw-bold mb-3" style="letter-spacing: 1px;">
+							<i class="bi bi-calendar2-week-fill text-primary me-2"></i>
+							Plataforma EventoITCH
+						</h1>
+						<p class="fs-5 mb-0 opacity-75 fw-medium">Consulta los eventos
+							institucionales presentes y futuros e inscríbete en línea.</p>
+					</div>
+				</div>
+
+				<div th:if="${msg != null}"
+					class="alert alert-success alert-dismissible fade show shadow-sm rounded-4 mb-4"
+					role="alert">
+					<i class="bi bi-check-circle-fill me-2"></i><span th:text="${msg}"></span>
+					<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+				</div>
+
+				<div th:if="${msgError != null}"
+					class="alert alert-danger alert-dismissible fade show shadow-sm rounded-4 mb-4"
+					role="alert">
+					<i class="bi bi-exclamation-triangle-fill me-2"></i><span
+						th:text="${msgError}"></span>
+					<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+				</div>
+
+				<!-- Encabezado de Cartelera -->
+				<div class="d-flex align-items-center mb-4">
+					<h4 class="fw-bold text-body mb-0">
+						<i class="bi bi-stars text-warning me-2"></i> Eventos Presentes y
+						Futuros
+					</h4>
+					<div
+						class="border-bottom flex-grow-1 ms-3 border-secondary border-opacity-25"></div>
+				</div>
+
+				<!-- Tarjetas de Eventos -->
+				<div class="row row-cols-1 row-cols-md-3 g-4 mb-5">
+					<div class="col" th:each="evento : ${eventosDestacados}"
+						th:with="ag=${mapaAgendas != null ? mapaAgendas[evento.id] : null},
+						         espacioMostrar=${(ag != null and ag.espacio != null) ? ag.espacio : evento.espacio}">
+						<div
+							class="card h-100 shadow-sm border-0 rounded-4 overflow-hidden card-hover bg-body">
+
+							<img
+								th:if="${espacioMostrar != null and espacioMostrar.fotoLugar != null and espacioMostrar.fotoLugar != 'no-image.png'}"
+								th:src="@{/img-espacios/{img}(img=${espacioMostrar.fotoLugar})}"
+								class="card-img-top" alt="Espacio del evento"
+								style="height: 190px; object-fit: cover;">
+
+							<div
+								th:unless="${espacioMostrar != null and espacioMostrar.fotoLugar != null and espacioMostrar.fotoLugar != 'no-image.png'}"
+								class="d-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary"
+								style="height: 190px;">
+								<i class="bi bi-calendar-event display-3"></i>
+							</div>
+
+							<div class="card-body p-4">
+								<div
+									class="d-flex justify-content-between align-items-center mb-2">
+									<span class="badge rounded-pill px-3 py-1 text-white"
+										th:if="${evento.categoria != null}"
+										th:style="'background-color: ' + ${evento.categoria.colorIdentificador}"
+										th:text="${evento.categoria.nombre}">Categoría</span> <span
+										class="badge bg-success bg-opacity-10 text-success border border-success-subtle"
+										th:text="${evento.estado}">PROGRAMADO</span>
+								</div>
+
+								<h5 class="card-title text-body fw-bold mb-2"
+									th:text="${evento.titulo}">Título del Evento</h5>
+
+								<p class="card-text text-muted small mb-3"
+									th:text="${evento.descripcion}"
+									style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">
+									Descripción del evento.</p>
+
+								<ul class="list-unstyled small text-muted mb-0">
+									<li class="mb-1" th:if="${ag != null}"><i
+										class="bi bi-calendar-event-fill text-success me-1"></i> <span
+										th:if="${ag.fechaInicio.isEqual(ag.fechaFin)}"
+										th:text="${#temporals.format(ag.fechaInicio, 'dd/MM/yyyy')}"></span>
+										<span th:unless="${ag.fechaInicio.isEqual(ag.fechaFin)}"
+										th:text="${#temporals.format(ag.fechaInicio, 'dd/MM/yyyy')} + ' al ' + ${#temporals.format(ag.fechaFin, 'dd/MM/yyyy')}"></span>
+									</li>
+									<li class="mb-1"
+										th:if="${ag != null and ag.horaInicio != null}"><i
+										class="bi bi-clock-fill text-warning me-1"></i> <span
+										th:text="${ag.horaInicio} + ' - ' + ${ag.horaFin} + ' hrs'"></span>
+									</li>
+									<li class="mb-1" th:if="${espacioMostrar != null}"><i
+										class="bi bi-geo-alt-fill text-danger me-1"></i> <span
+										th:text="${espacioMostrar.nombre}">Espacio</span></li>
+									<li><i class="bi bi-people-fill text-primary me-1"></i>
+										Cupo máximo: <strong class="text-body"
+										th:text="${evento.cupoMaximo} + ' lugares'"></strong></li>
+								</ul>
+							</div>
+
+							<div
+								class="card-footer bg-transparent border-top-0 p-4 pt-0 d-flex gap-2">
+								<a th:href="@{/evento/detalle/{id}(id=${evento.id})}"
+									class="btn btn-light border fw-semibold flex-grow-1">Ver
+									detalles</a>
+
+								<form sec:authorize="hasAnyAuthority('INVITADO', 'DOCENTE')"
+									th:action="@{/inscripciones/solicitar}" method="post"
+									class="flex-grow-1 m-0">
+									<input type="hidden" name="eventoId" th:value="${evento.id}" />
+									<button type="submit"
+										class="btn btn-warning text-dark fw-semibold w-100 shadow-sm">
+										<i class="bi bi-send-check me-1"></i> Solicitar inscribirse
+									</button>
+								</form>
+
+								<a sec:authorize="!hasAnyAuthority('INVITADO', 'DOCENTE')"
+									th:href="@{/inscripciones/nuevaInscripcion}"
+									class="btn btn-primary fw-semibold flex-grow-1 shadow-sm">
+									<i class="bi bi-pencil-square me-1"></i> Inscribirme
+								</a>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12" th:if="${#lists.isEmpty(eventosDestacados)}">
+						<div
+							class="card border-0 shadow-sm bg-body p-5 text-center rounded-4">
+							<i class="bi bi-calendar-x display-4 text-muted mb-3"></i>
+							<h5 class="fw-bold text-body">No hay eventos próximos
+								programados</h5>
+							<p class="text-muted mb-0">Vuelve pronto para consultar
+								nuevas fechas institucionales.</p>
+						</div>
+					</div>
+				</div>
+
+			</div>
+		</main>
+
+		<!-- Pie de página -->
+		<footer th:replace="~{fragments/fragmentos :: pie-pagina}"></footer>
+	</div>
+
+	<style>
+.card-hover {
+	transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.card-hover:hover {
+	transform: translateY(-5px);
+	box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .15) !important;
+}
+</style>
+</body>
+</html>

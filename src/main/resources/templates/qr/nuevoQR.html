@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/fragmentos :: head}"></head>
+<body class="d-flex min-vh-100">
+
+	<nav th:replace="~{fragments/fragmentos :: sidebar}"></nav>
+
+	<div class="flex-grow-1 d-flex flex-column bg-body-tertiary"
+		style="min-width: 0;">
+		<header th:replace="~{fragments/fragmentos :: topbar}"></header>
+
+		<main class="p-4 flex-grow-1">
+			<div class="container-fluid">
+				<div class="row justify-content-center">
+					<div class="col-lg-8 col-md-10">
+
+						<!-- Encabezado Dasher -->
+						<div class="card text-white border-0 shadow-sm mb-4 rounded-4"
+							style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+							<div
+								class="card-body p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+								<h3 class="mb-0 fw-bold" style="letter-spacing: 1px;">
+									<i class="bi bi-qr-code text-success me-2"></i> <span
+										th:text="${codigoQR.id == null} ? 'Generar Código QR de Acceso' : 'Editar Código QR'">
+										Generar Código QR de Acceso </span>
+								</h3>
+								<a th:href="@{/qr/listaQR}"
+									class="btn btn-outline-light fw-semibold shadow-sm"> <i
+									class="bi bi-arrow-left me-1"></i> Regresar
+								</a>
+							</div>
+						</div>
+
+						<div class="card shadow-sm border-0 bg-body">
+							<div class="card-body p-4 p-md-5">
+								<form th:action="@{/qr/guardar}" method="POST"
+									th:object="${codigoQR}">
+									<input type="hidden" th:field="*{id}">
+
+									<div class="row g-3">
+
+										<!-- Inscripción -->
+										<div class="col-md-12 mb-3">
+											<label for="inscripcion"
+												class="form-label fw-bold text-muted"> Inscripción
+												Confirmada </label>
+											<div class="input-group">
+												<span class="input-group-text bg-body-tertiary"><i
+													class="bi bi-ticket-perforated"></i></span> <select
+													class="form-select" id="inscripcion"
+													th:field="*{inscripcion.id}"
+													th:classappend="${codigoQR.id != null} ? 'bg-body-secondary' : ''"
+													th:style="${codigoQR.id != null} ? 'pointer-events: none;' : ''"
+													required>
+													<option value="" disabled selected>Seleccione una
+														inscripción...</option>
+													<option th:each="ins : ${inscripciones}"
+														th:value="${ins.id}"
+														th:text="'Folio #' + ${ins.id} + ' - ' + (${ins.usuario != null ? ins.usuario.nombreCompleto : 'Participante'}) + ' (' + ${ins.evento.titulo} + ')'">
+													</option>
+												</select>
+											</div>
+											<div class="form-text text-muted"
+												th:if="${codigoQR.id == null}">El código Hash SHA-256
+												y la imagen Base64 se generarán automáticamente al guardar.
+											</div>
+										</div>
+
+										<!-- Fecha y Hora de Expiración -->
+										<div class="col-md-12 mb-3">
+											<label for="fechaExpiracion"
+												class="form-label fw-bold text-muted"> Fecha y Hora
+												de Expiración </label>
+											<div class="input-group">
+												<span class="input-group-text bg-body-tertiary"><i
+													class="bi bi-calendar-x"></i></span> <input type="datetime-local"
+													class="form-control" id="fechaExpiracion"
+													th:field="*{fechaExpiracion}" required>
+											</div>
+										</div>
+
+										<!-- Estado de Uso -->
+										<div class="col-md-12 mb-3" th:if="${codigoQR.id != null}">
+											<div class="form-check form-switch fs-5">
+												<input class="form-check-input" type="checkbox"
+													id="fueUsado" th:field="*{fueUsado}"> <label
+													class="form-check-label fw-bold text-body fs-6 ms-2"
+													for="fueUsado"> Marcar QR como Ya Usado </label>
+											</div>
+										</div>
+
+									</div>
+
+									<hr class="my-4">
+									<div class="d-flex justify-content-end gap-2">
+										<a th:href="@{/qr/listaQR}"
+											class="btn btn-outline-secondary px-4 fw-semibold">Cancelar</a>
+										<button type="submit"
+											class="btn btn-primary px-4 fw-bold shadow-sm">
+											<i class="bi bi-qr-code me-2"></i>Guardar Código QR
+										</button>
+									</div>
+								</form>
+							</div>
+						</div>
+
+					</div>
+				</div>
+			</div>
+		</main>
+
+		<footer th:replace="~{fragments/fragmentos :: pie-pagina}"></footer>
+	</div>
+</body>
+</html>

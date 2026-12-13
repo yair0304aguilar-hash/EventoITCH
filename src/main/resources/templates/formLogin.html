@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/fragmentos :: head}"></head>
+<body
+	class="d-flex align-items-center justify-content-center min-vh-100 bg-body-tertiary">
+
+	<div class="container">
+		<div class="row justify-content-center">
+			<div class="col-md-5">
+
+				<div class="card border-0 shadow-lg rounded-4 bg-body p-4 p-md-5">
+
+					<div class="text-center mb-4">
+						<div
+							class="d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary rounded-circle mb-3"
+							style="width: 64px; height: 64px;">
+							<i class="bi bi-calendar-event-fill fs-3"></i>
+						</div>
+						<h3 class="fw-bold text-body mb-1">EventoITCH</h3>
+						<p class="text-muted small">Ingresa tus credenciales para
+							acceder a la plataforma</p>
+					</div>
+
+					<!-- Alerta de registro exitoso -->
+					<div th:if="${msgRegistro != null}"
+						class="alert alert-success alert-dismissible fade show border-0 shadow-sm py-2"
+						role="alert">
+						<small><i class="bi bi-check-circle-fill me-1"></i> <span
+							th:text="${msgRegistro}"></span></small>
+					</div>
+
+					<!-- Alerta de error de credenciales -->
+					<div th:if="${param.error}"
+						class="alert alert-danger alert-dismissible fade show border-0 shadow-sm py-2"
+						role="alert">
+						<small><i class="bi bi-exclamation-triangle-fill me-1"></i>
+							Usuario o contraseña incorrectos, o cuenta inactiva.</small>
+					</div>
+
+					<!-- Alerta de cierre de sesión -->
+					<div th:if="${param.logout}"
+						class="alert alert-success alert-dismissible fade show border-0 shadow-sm py-2"
+						role="alert">
+						<small><i class="bi bi-check-circle-fill me-1"></i> Has
+							cerrado sesión correctamente.</small>
+					</div>
+
+					<!-- Formulario apuntando a /login -->
+					<form th:action="@{/login}" method="post">
+
+						<div class="mb-3">
+							<label for="username"
+								class="form-label text-muted fw-semibold small">Nombre
+								de usuario</label>
+							<div class="input-group">
+								<span
+									class="input-group-text bg-body-secondary border-0 text-muted">
+									<i class="bi bi-person"></i>
+								</span> <input type="text" id="username" name="username"
+									class="form-control bg-body-secondary border-0 text-body py-2"
+									placeholder="Ej. admin o 21520123" required autofocus>
+							</div>
+						</div>
+
+						<div class="mb-4">
+							<label for="password"
+								class="form-label text-muted fw-semibold small">Contraseña</label>
+							<div class="input-group">
+								<span
+									class="input-group-text bg-body-secondary border-0 text-muted">
+									<i class="bi bi-lock"></i>
+								</span> <input type="password" id="password" name="password"
+									class="form-control bg-body-secondary border-0 text-body py-2"
+									placeholder="••••••••" required>
+							</div>
+						</div>
+
+						<div class="d-grid gap-2">
+							<button type="submit"
+								class="btn btn-primary fw-bold py-2 shadow-sm">
+								<i class="bi bi-box-arrow-in-right me-1"></i> Iniciar sesión
+							</button>
+							<a th:href="@{/}"
+								class="btn btn-outline-secondary fw-semibold py-2 border-0">
+								Volver al inicio </a>
+						</div>
+					</form>
+
+					<div
+						class="text-center mt-4 pt-3 border-top border-secondary border-opacity-15">
+						<small class="text-muted">¿Eres estudiante y no tienes
+							cuenta? <a th:href="@{/registrarse}"
+							class="text-decoration-none fw-bold text-primary">Regístrate
+								aquí</a>
+						</small>
+					</div>
+				</div>
+
+			</div>
+		</div>
+	</div>
+
+</body>
+</html>

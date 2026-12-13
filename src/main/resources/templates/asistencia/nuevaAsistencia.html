@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/fragmentos :: head}"></head>
+<body class="d-flex min-vh-100">
+
+	<nav th:replace="~{fragments/fragmentos :: sidebar}"></nav>
+
+	<div class="flex-grow-1 d-flex flex-column bg-body-tertiary"
+		style="min-width: 0;">
+		<header th:replace="~{fragments/fragmentos :: topbar}"></header>
+
+		<main class="p-4 flex-grow-1">
+			<div class="container-fluid">
+				<div class="row justify-content-center">
+					<div class="col-lg-8 col-md-10">
+
+						<!-- Encabezado Dasher -->
+						<div class="card text-white border-0 shadow-sm mb-4 rounded-4"
+							style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+							<div
+								class="card-body p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+								<h3 class="mb-0 fw-bold" style="letter-spacing: 1px;">
+									<i class="bi bi-person-check-fill text-success me-2"></i> <span
+										th:text="${asistencia.id == null} ? 'Registrar Asistencia' : 'Editar Asistencia'">
+										Registrar Asistencia </span>
+								</h3>
+								<a th:href="@{/asistencia/listaAsistencia}"
+									class="btn btn-outline-light fw-semibold shadow-sm"> <i
+									class="bi bi-arrow-left me-1"></i> Regresar
+								</a>
+							</div>
+						</div>
+
+						<!-- Tarjeta -->
+						<div class="card shadow-sm border-0 bg-body">
+							<div class="card-body p-4 p-md-5">
+								<form th:action="@{/asistencia/guardar}" method="POST"
+									th:object="${asistencia}">
+									<input type="hidden" th:field="*{id}">
+
+									<div class="row g-3">
+
+										<!-- Selección de Inscripción -->
+										<div class="col-md-12 mb-3">
+											<label for="inscripcion"
+												class="form-label fw-bold text-muted"> Inscripción
+												Confirmada </label>
+											<div class="input-group">
+												<span class="input-group-text bg-body-tertiary"><i
+													class="bi bi-person-check"></i></span> <select class="form-select"
+													id="inscripcion" th:field="*{inscripcion.id}"
+													th:classappend="${asistencia.id != null} ? 'bg-body-secondary' : ''"
+													th:style="${asistencia.id != null} ? 'pointer-events: none;' : ''"
+													required>
+													<option value="" disabled selected>Seleccione una
+														inscripción...</option>
+													<option th:each="ins : ${inscripciones}"
+														th:value="${ins.id}"
+														th:text="'Folio #' + ${ins.id} + ' - ' + (${ins.usuario != null ? ins.usuario.nombreCompleto : 'Participante'}) + ' (' + ${ins.evento.titulo} + ')'"
+														th:data-estudiante="${ins.usuario != null ? ins.usuario.nombreCompleto : ''}"
+														th:data-evento="${ins.evento.titulo}"></option>
+												</select>
+											</div>
+										</div>
+
+										<div class="col-md-6 mb-3">
+											<label class="form-label fw-bold text-muted">Estudiante</label>
+											<input type="text" class="form-control bg-body-tertiary"
+												id="previewEstudiante" th:value="${asistencia.estudiante}"
+												readonly placeholder="Se asigna automáticamente">
+										</div>
+
+										<div class="col-md-6 mb-3">
+											<label class="form-label fw-bold text-muted">Evento</label> <input
+												type="text" class="form-control bg-body-tertiary"
+												id="previewEvento"
+												th:value="${asistencia.evento != null ? asistencia.evento.titulo : ''}"
+												readonly placeholder="Se asigna automáticamente">
+										</div>
+
+										<!-- Método de Validación -->
+										<div class="col-md-6 mb-3">
+											<label for="metodoValidacion"
+												class="form-label fw-bold text-muted"> Método de
+												Validación </label>
+											<div class="input-group">
+												<span class="input-group-text bg-body-tertiary"><i
+													class="bi bi-qr-code-scan"></i></span> <select class="form-select"
+													id="metodoValidacion" th:field="*{metodoValidacion}">
+													<option value="MANUAL">Manual</option>
+													<option value="QR">Código QR</option>
+												</select>
+											</div>
+										</div>
+
+									
+										<div class="col-md-6 mb-3 d-flex align-items-center pt-md-4">
+											<div class="form-check form-switch fs-5">
+												<input class="form-check-input" type="checkbox" id="asistio"
+													th:field="*{asistio}"> <label
+													class="form-check-label fw-bold text-body fs-6 ms-2"
+													for="asistio"> Confirmar Asistencia (Asistió) </label>
+											</div>
+										</div>
+
+									</div>
+
+									<hr class="my-4">
+									<div class="d-flex justify-content-end gap-2">
+										<a th:href="@{/asistencia/listaAsistencia}"
+											class="btn btn-outline-secondary px-4 fw-semibold">Cancelar</a>
+										<button type="submit"
+											class="btn btn-primary px-4 fw-bold shadow-sm">
+											<i class="bi bi-save me-2"></i>Guardar Asistencia
+										</button>
+									</div>
+								</form>
+							</div>
+						</div>
+
+					</div>
+				</div>
+			</div>
+		</main>
+
+		<footer th:replace="~{fragments/fragmentos :: pie-pagina}"></footer>
+	</div>
+
+	<script>
+		document
+				.addEventListener(
+						"DOMContentLoaded",
+						function() {
+							const selectInscripcion = document
+									.getElementById("inscripcion");
+							const previewEstudiante = document
+									.getElementById("previewEstudiante");
+							const previewEvento = document
+									.getElementById("previewEvento");
+
+							function actualizarDatos() {
+								const opcion = selectInscripcion.options[selectInscripcion.selectedIndex];
+								if (opcion && opcion.value) {
+									previewEstudiante.value = opcion
+											.getAttribute("data-estudiante")
+											|| "";
+									previewEvento.value = opcion
+											.getAttribute("data-evento")
+											|| "";
+								}
+							}
+
+							selectInscripcion.addEventListener("change",
+									actualizarDatos);
+							if (selectInscripcion.value) {
+								actualizarDatos();
+							}
+						});
+	</script>
+</body>
+</html>

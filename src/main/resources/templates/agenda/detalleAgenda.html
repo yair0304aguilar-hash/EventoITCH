@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/fragmentos :: head}"></head>
+<body class="d-flex min-vh-100">
+
+	<nav th:replace="~{fragments/fragmentos :: sidebar}"></nav>
+
+	<div class="flex-grow-1 d-flex flex-column bg-body-tertiary"
+		style="min-width: 0;">
+		<header th:replace="~{fragments/fragmentos :: topbar}"></header>
+
+		<main class="p-4 flex-grow-1">
+			<div class="container-fluid">
+				<div class="row justify-content-center">
+					<div class="col-lg-8 col-md-10">
+
+						<!-- Encabezado  Dasher -->
+						<div class="card text-white border-0 shadow-sm mb-4 rounded-4"
+							style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+							<div
+								class="card-body p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+								<h3 class="mb-0 fw-bold" style="letter-spacing: 1px;">
+									<i class="bi bi-calendar-check-fill text-success me-2"></i>Detalles
+									de Agenda
+								</h3>
+								<a th:href="@{/agenda/listaAgenda}"
+									class="btn btn-outline-light fw-semibold shadow-sm"> <i
+									class="bi bi-arrow-left me-1"></i> Regresar a la Lista
+								</a>
+							</div>
+						</div>
+
+						<!-- Tarjeta -->
+						<div class="card shadow-sm border-0 bg-body">
+							<div class="card-header bg-transparent border-bottom py-3">
+								<h4 class="card-title text-body mb-0 fw-bold text-center"
+									th:text="${agenda.evento.titulo}">Nombre del Evento</h4>
+							</div>
+
+							<div class="card-body p-4 p-md-5">
+								<ul class="list-group list-group-flush border rounded shadow-sm">
+
+									<li
+										class="list-group-item d-flex justify-content-between align-items-center px-4 py-3 bg-body-tertiary">
+										<span class="fw-bold text-muted"><i
+											class="bi bi-hash me-2"></i>Folio de Reserva:</span> <span
+										class="badge bg-primary rounded-pill fs-6 px-3"
+										th:text="${agenda.id}"></span>
+									</li>
+
+									<li
+										class="list-group-item d-flex justify-content-between align-items-center px-4 py-3 bg-body">
+										<span class="fw-bold text-muted"><i
+											class="bi bi-geo-alt me-2"></i>Espacio Reservado:</span> <span
+										class="fw-semibold text-primary fs-6"
+										th:text="${agenda.espacio.nombre}">Auditorio</span>
+									</li>
+
+									<li
+										class="list-group-item d-flex justify-content-between align-items-center px-4 py-3 bg-body-tertiary">
+										<span class="fw-bold text-muted"><i
+											class="bi bi-calendar-date me-2"></i>Fecha de Inicio:</span> <span
+										class="fw-bold text-body fs-6"
+										th:text="${#temporals.format(agenda.fechaInicio, 'dd/MM/yyyy')}"></span>
+									</li>
+
+									<li
+										class="list-group-item d-flex justify-content-between align-items-center px-4 py-3 bg-body">
+										<span class="fw-bold text-muted"><i
+											class="bi bi-calendar-check me-2"></i>Fecha Final:</span> <span
+										class="fw-bold text-body fs-6"
+										th:text="${#temporals.format(agenda.fechaFin, 'dd/MM/yyyy')}"></span>
+									</li>
+
+									<li
+										class="list-group-item d-flex justify-content-between align-items-center px-4 py-3 bg-body-tertiary">
+										<span class="fw-bold text-muted"><i
+											class="bi bi-clock-history me-2"></i>Horario de Uso:</span> <span
+										class="fw-bold text-primary"> <span
+											th:text="${#temporals.format(agenda.horaInicio, 'hh:mm a')}"></span>
+											a <span
+											th:text="${#temporals.format(agenda.horaFin, 'hh:mm a')}"></span>
+									</span>
+									</li>
+
+									<li
+										class="list-group-item d-flex justify-content-between align-items-center px-4 py-3 bg-body">
+										<span class="fw-bold text-muted"><i
+											class="bi bi-activity me-2"></i>Estado de Disponibilidad:</span> <span
+										th:if="${agenda.estadoDisponibilidad == 'CONFIRMADO'}"
+										class="badge bg-success bg-opacity-10 text-success border border-success-subtle rounded-pill px-3 py-2 fs-6">Confirmado</span>
+										<span th:if="${agenda.estadoDisponibilidad == 'RESERVADO'}"
+										class="badge bg-warning bg-opacity-10 text-warning border border-warning-subtle rounded-pill px-3 py-2 fs-6">Reservado</span>
+										<span th:if="${agenda.estadoDisponibilidad == 'CANCELADO'}"
+										class="badge bg-danger bg-opacity-10 text-danger border border-danger-subtle rounded-pill px-3 py-2 fs-6">Cancelado</span>
+									</li>
+
+								</ul>
+							</div>
+						</div>
+
+					</div>
+				</div>
+			</div>
+		</main>
+
+		<footer th:replace="~{fragments/fragmentos :: pie-pagina}"></footer>
+	</div>
+</body>
+</html>

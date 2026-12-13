@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head th:replace="~{fragments/fragmentos :: head}"></head>
+
+<body class="d-flex min-vh-100">
+
+	<nav th:replace="~{fragments/fragmentos :: sidebar}"></nav>
+
+	<div class="flex-grow-1 d-flex flex-column bg-body-tertiary"
+		style="min-width: 0;">
+		<header th:replace="~{fragments/fragmentos :: topbar}"></header>
+
+		<main class="p-4 flex-grow-1">
+			<div class="container-fluid">
+
+				<!-- Encabezado -->
+				<div class="card text-white border-0 shadow-sm mb-4 rounded-4"
+					style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+					<div
+						class="card-body p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+						<div>
+							<h3 class="mb-1 fw-bold">
+								<i class="bi bi-person-plus-fill text-warning me-2"></i>Solicitudes
+								de Inscripción
+							</h3>
+							<p class="mb-0 text-white-50 small">Autorización de
+								participación para usuarios Invitados y Docentes</p>
+						</div>
+						<a th:href="@{/inscripciones/listaInscripciones}"
+							class="btn btn-outline-light fw-semibold"> <i
+							class="bi bi-list-check me-1"></i> Ver Inscripciones
+						</a>
+					</div>
+				</div>
+
+				<!-- Alertas -->
+				<div th:if="${msg != null}"
+					class="alert alert-success alert-dismissible fade show shadow-sm"
+					role="alert">
+					<i class="bi bi-check-circle-fill me-2"></i><span th:text="${msg}"></span>
+					<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+				</div>
+				<div th:if="${msgError != null}"
+					class="alert alert-danger alert-dismissible fade show shadow-sm"
+					role="alert">
+					<i class="bi bi-exclamation-triangle-fill me-2"></i><span
+						th:text="${msgError}"></span>
+					<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+				</div>
+
+				<!-- Tabla -->
+				<div class="card border-0 shadow-sm rounded-4 bg-body">
+					<div class="card-body p-4">
+						<div class="table-responsive">
+							<table class="table table-hover align-middle mb-0">
+								<thead class="table-dark">
+									<tr>
+										<th>#</th>
+										<th>Solicitante</th>
+										<th>Rol</th>
+										<th>Matrícula / RFC</th>
+										<th>Contacto</th>
+										<th>Evento Solicitado</th>
+										<th>Fecha Solicitud</th>
+										<th class="text-center">Acción</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr th:each="sol, iter : ${solicitudes}">
+										<td class="fw-bold" th:text="${iter.count}">1</td>
+										<td>
+											<div class="d-flex align-items-center gap-2">
+												<img
+													th:if="${sol.usuario.fotografia != null and !#strings.isEmpty(sol.usuario.fotografia)}"
+													th:src="@{/usuarios-img/{img}(img=${sol.usuario.fotografia})}"
+													alt="Foto" class="rounded-circle border object-fit-cover"
+													style="width: 36px; height: 36px;">
+												<div
+													th:if="${sol.usuario.fotografia == null or #strings.isEmpty(sol.usuario.fotografia)}"
+													class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold flex-shrink-0"
+													style="width: 36px; height: 36px; font-size: 13px;">
+													<span
+														th:text="${#strings.substring(sol.usuario.nombre, 0, 1)}">U</span>
+												</div>
+												<span class="fw-semibold text-body"
+													th:text="${sol.usuario.nombreCompleto}">Nombre</span>
+											</div>
+										</td>
+										<td><span class="badge rounded-pill"
+											th:classappend="${sol.usuario.tipoUsuario.nombre == 'DOCENTE'} ? 'bg-info text-dark' : 'bg-secondary'"
+											th:text="${sol.usuario.tipoUsuario.nombre}">INVITADO</span></td>
+										<td class="fw-semibold"
+											th:text="${sol.usuario.numeroControl != null ? sol.usuario.numeroControl : 'N/A'}">RFC</td>
+										<td>
+											<div class="small text-body" th:text="${sol.usuario.email}">correo</div>
+											<div class="small text-muted"
+												th:text="${sol.usuario.telefono}">teléfono</div>
+										</td>
+										<td><a
+											th:href="@{/evento/detalle/{id}(id=${sol.evento.id})}"
+											class="fw-bold text-decoration-none"
+											th:text="${sol.evento.titulo}">Evento</a></td>
+										<td><span
+											class="badge bg-body-secondary text-body border"
+											th:text="${#temporals.format(sol.fechaInscripcion, 'dd/MM/yyyy HH:mm')}">Fecha</span>
+										</td>
+										<td class="text-center">
+											<div class="d-flex justify-content-center gap-2">
+												<form
+													th:action="@{/inscripciones/aprobar/{id}(id=${sol.id})}"
+													method="post" class="m-0">
+													<button type="submit"
+														class="btn btn-success btn-sm fw-semibold shadow-sm">
+														<i class="bi bi-check-lg me-1"></i> Aceptar
+													</button>
+												</form>
+
+												<form
+													th:action="@{/inscripciones/rechazar/{id}(id=${sol.id})}"
+													method="post" class="m-0"
+													onsubmit="return confirm('¿Seguro que deseas rechazar esta solicitud de inscripción?');">
+													<button type="submit"
+														class="btn btn-danger btn-sm fw-semibold shadow-sm">
+														<i class="bi bi-x-lg me-1"></i> Rechazar
+													</button>
+												</form>
+											</div>
+										</td>
+									</tr>
+
+									<tr th:if="${#lists.isEmpty(solicitudes)}">
+										<td colspan="8" class="text-center py-5 text-muted"><i
+											class="bi bi-inbox display-5 d-block mb-2"></i> No hay
+											solicitudes de inscripción pendientes.</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+
+			</div>
+		</main>
+
+		<footer th:replace="~{fragments/fragmentos :: pie-pagina}"></footer>
+	</div>
+</body>
+</html>

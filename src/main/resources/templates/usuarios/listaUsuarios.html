@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/fragmentos :: head}"></head>
+<body class="d-flex min-vh-100">
+
+	<nav th:replace="~{fragments/fragmentos :: sidebar}"></nav>
+
+	<div class="flex-grow-1 d-flex flex-column bg-body-tertiary"
+		style="min-width: 0;">
+		<header th:replace="~{fragments/fragmentos :: topbar}"></header>
+
+		<main class="p-4 flex-grow-1">
+			<div class="container-fluid">
+
+				<div class="card text-white border-0 shadow-sm mb-4 rounded-4"
+					style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+					<div
+						class="card-body p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+						<div>
+							<h3 class="mb-1 fw-bold" style="letter-spacing: 1px;">
+								<i class="bi bi-people-fill text-success me-2"></i>Gestión de
+								Usuarios
+							</h3>
+							<p class="mb-0 text-white-50 small">Administración de
+								estudiantes, docentes y personal del sistema</p>
+						</div>
+						<a th:href="@{/usuarios/nuevoUsuario}"
+							class="btn btn-primary fw-semibold shadow-sm"> <i
+							class="bi bi-person-plus-fill me-1"></i> Nuevo Usuario
+						</a>
+					</div>
+				</div>
+
+				<div th:if="${msg != null}"
+					class="alert alert-success alert-dismissible fade show shadow-sm border-0"
+					role="alert">
+					<i class="bi bi-check-circle-fill me-2"></i><span th:text="${msg}"></span>
+					<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+				</div>
+				<div th:if="${msgError != null}"
+					class="alert alert-danger alert-dismissible fade show shadow-sm border-0"
+					role="alert">
+					<i class="bi bi-exclamation-triangle-fill me-2"></i><span
+						th:text="${msgError}"></span>
+					<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+				</div>
+
+				<!-- Buscador -->
+				<div class="card border-0 shadow-sm mb-4 bg-body">
+					<div class="card-body">
+						<form th:action="@{/usuarios/buscar}" method="get"
+							class="row g-2 align-items-center">
+							<div class="col-md-10">
+								<input type="text"
+									class="form-control bg-body-tertiary border-0" name="query"
+									placeholder="Buscar por nombre, apellidos o número de control / RFC...">
+							</div>
+							<div class="col-md-2 d-grid">
+								<button type="submit" class="btn btn-primary fw-bold">
+									<i class="bi bi-search me-1"></i> Buscar
+								</button>
+							</div>
+						</form>
+					</div>
+				</div>
+
+				<!-- Tabla -->
+				<div class="card border-0 shadow-sm bg-body">
+					<div class="card-body p-0">
+						<div class="table-responsive">
+							<table class="table table-hover align-middle mb-0">
+								<thead class="table-light text-muted text-uppercase"
+									style="font-size: 0.85rem;">
+									<tr>
+										<th class="ps-4">No. Control / RFC</th>
+										<th>Nombre Completo</th>
+										<th>Email</th>
+										<th class="text-center">Tipo</th>
+										<th class="text-center">Estado</th>
+										<th class="text-center pe-4">Acción</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr th:each="u : ${listaUsuarios}">
+										<td class="ps-4 fw-bold text-primary"
+											th:text="${u.numeroControl}"></td>
+										<td class="fw-semibold text-body"
+											th:text="${u.nombreCompleto}"></td>
+										<td class="text-muted" th:text="${u.email}"></td>
+										<td class="text-center"><span
+											class="badge bg-info bg-opacity-10 text-info border border-info-subtle px-2 py-1"
+											th:text="${u.tipoUsuario != null ? u.tipoUsuario.nombre : 'Sin rol'}"></span>
+										</td>
+										<td class="text-center"><span th:if="${u.estado == 1}"
+											class="badge bg-success bg-opacity-10 text-success border border-success-subtle px-2 py-1">Activo</span>
+											<span th:if="${u.estado == 0}"
+											class="badge bg-danger bg-opacity-10 text-danger border border-danger-subtle px-2 py-1">Inactivo</span>
+										</td>
+										<td class="text-center pe-4">
+											<div class="btn-group shadow-sm">
+												<a th:href="@{/usuarios/detalle/{id}(id=${u.id})}"
+													class="btn btn-sm btn-light border" title="Ver detalle">
+													<i class="bi bi-eye"></i>
+												</a> <a th:href="@{/usuarios/editar/{id}(id=${u.id})}"
+													class="btn btn-sm btn-light border text-primary"
+													title="Editar"> <i class="bi bi-pencil"></i>
+												</a> <a th:href="@{/usuarios/eliminar(id=${u.id})}"
+													class="btn btn-sm btn-light border text-danger"
+													title="Eliminar"
+													onclick="return confirm('¿Eliminar este usuario?');"> <i
+													class="bi bi-trash"></i>
+												</a>
+											</div>
+										</td>
+									</tr>
+									<tr th:if="${#lists.isEmpty(listaUsuarios)}">
+										<td colspan="6" class="text-center text-muted py-4">No
+											hay usuarios registrados todavía.</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+
+			</div>
+		</main>
+
+		<footer th:replace="~{fragments/fragmentos :: pie-pagina}"></footer>
+	</div>
+</body>
+</html>

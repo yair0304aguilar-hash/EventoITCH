@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/fragmentos :: head}"></head>
+<body class="d-flex min-vh-100">
+
+	<nav th:replace="~{fragments/fragmentos :: sidebar}"></nav>
+
+	<div class="flex-grow-1 d-flex flex-column bg-body-tertiary"
+		style="min-width: 0;">
+		<header th:replace="~{fragments/fragmentos :: topbar}"></header>
+
+		<main class="p-4 flex-grow-1">
+			<div class="container-fluid">
+				<div class="row justify-content-center">
+					<div class="col-lg-8 col-md-10">
+
+						<!-- Encabezado Dasher -->
+						<div class="card text-white border-0 shadow-sm mb-4 rounded-4"
+							style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+							<div
+								class="card-body p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+								<h3 class="mb-0 fw-bold" style="letter-spacing: 1px;">
+									<i class="bi bi-person-plus-fill text-success me-2"></i> <span
+										th:text="${inscripcion.id == null} ? 'Nueva Inscripción a Evento' : 'Editar Inscripción'">
+										Nueva Inscripción a Evento </span>
+								</h3>
+								<a th:href="@{/inscripciones/listaInscripciones}"
+									class="btn btn-outline-light fw-semibold shadow-sm"> <i
+									class="bi bi-arrow-left me-1"></i> Regresar
+								</a>
+							</div>
+						</div>
+
+						<div class="card shadow-sm border-0 bg-body">
+							<div class="card-body p-4 p-md-5">
+								<form th:action="@{/inscripciones/guardar}" method="POST"
+									th:object="${inscripcion}">
+									<input type="hidden" th:field="*{id}">
+
+									<div class="row g-3">
+
+										<!-- Selección de Evento -->
+										<div class="col-md-12 mb-3">
+											<label for="evento" class="form-label fw-bold text-muted">Evento</label>
+											<div class="input-group">
+												<span class="input-group-text bg-body-tertiary"><i
+													class="bi bi-calendar-event"></i></span> <select
+													class="form-select" id="evento" th:field="*{evento.id}"
+													required>
+													<option value="" disabled selected>Seleccione un
+														evento...</option>
+													<option th:each="ev : ${eventos}" th:value="${ev.id}"
+														th:text="${ev.titulo} + ' (Cupo máx: ' + ${ev.cupoMaximo} + ')'">
+													</option>
+												</select>
+											</div>
+										</div>
+
+										<!-- Selección del Participante -->
+										<div class="col-md-12 mb-3">
+											<label for="usuario" class="form-label fw-bold text-muted">
+												Participante Registrado </label>
+											<div class="input-group">
+												<span class="input-group-text bg-body-tertiary"><i
+													class="bi bi-person-badge"></i></span> <select class="form-select"
+													id="usuario" th:field="*{usuario.id}"
+													th:classappend="${soloAutoInscripcion} ? 'bg-body-secondary' : ''"
+													th:style="${soloAutoInscripcion} ? 'pointer-events: none;' : ''"
+													required>
+													<option value="" disabled selected>Seleccione un
+														participante...</option>
+													<option th:each="est : ${estudiantes}" th:value="${est.id}"
+														th:text="${est.numeroControl} + ' - ' + ${est.nombreCompleto}">
+													</option>
+												</select>
+											</div>
+											<div class="form-text text-muted"
+												th:unless="${soloAutoInscripcion}">
+												¿No aparece el participante? <a
+													th:href="@{/usuarios/nuevoUsuario}">Regístralo primero
+													en Usuarios</a>.
+											</div>
+										</div>
+
+									</div>
+
+									<hr class="my-4">
+									<div class="d-flex justify-content-end gap-2">
+										<a th:href="@{/inscripciones/listaInscripciones}"
+											class="btn btn-outline-secondary px-4 fw-semibold">Cancelar</a>
+										<button type="submit"
+											class="btn btn-primary px-4 fw-bold shadow-sm">
+											<i class="bi bi-save me-2"></i>Guardar Inscripción
+										</button>
+									</div>
+								</form>
+							</div>
+						</div>
+
+					</div>
+				</div>
+			</div>
+		</main>
+
+		<footer th:replace="~{fragments/fragmentos :: pie-pagina}"></footer>
+	</div>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/fragmentos :: head}"></head>
+<body class="d-flex min-vh-100">
+
+	<nav th:replace="~{fragments/fragmentos :: sidebar}"></nav>
+
+	<div class="flex-grow-1 d-flex flex-column bg-body-tertiary"
+		style="min-width: 0;">
+		<header th:replace="~{fragments/fragmentos :: topbar}"></header>
+
+		<main class="p-4 flex-grow-1">
+			<div class="container-fluid">
+				<div class="row justify-content-center">
+					<div class="col-lg-8 col-md-10">
+
+						<!-- Encabezado Dasher -->
+						<div class="card text-white border-0 shadow-sm mb-4 rounded-4"
+							style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+							<div
+								class="card-body p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+								<h3 class="mb-0 fw-bold" style="letter-spacing: 1px;">
+									<i class="bi bi-tags-fill text-success me-2"></i>Detalle de la
+									Categoría
+								</h3>
+								<a th:href="@{/categoria/listaCategoria}"
+									class="btn btn-outline-light fw-semibold shadow-sm"> <i
+									class="bi bi-arrow-left me-1"></i> Regresar a la Lista
+								</a>
+							</div>
+						</div>
+
+						<!-- Tarjeta de Detalle -->
+						<div class="card shadow-sm border-0 bg-body">
+							<div class="card-header bg-transparent py-3"
+								th:style="'border-bottom: 4px solid ' + ${categoria.colorIdentificador} + ';'">
+								<h4 class="card-title text-body mb-0 fw-bold text-center">
+									<i class="bi bi-bookmark-star me-2"></i> <span
+										th:text="${categoria.nombre}">Nombre de la Categoría</span>
+								</h4>
+							</div>
+
+							<div class="card-body p-4 p-md-5">
+								<ul
+									class="list-group list-group-flush border rounded shadow-sm mb-4">
+
+									<li
+										class="list-group-item d-flex justify-content-between align-items-center px-4 py-3 bg-body-tertiary">
+										<span class="fw-bold text-muted"><i
+											class="bi bi-hash me-2"></i>ID Categoría:</span> <span
+										class="badge bg-primary rounded-pill fs-6 px-3"
+										th:text="${categoria.id}">1</span>
+									</li>
+
+									<li
+										class="list-group-item d-flex justify-content-between align-items-center px-4 py-3 bg-body">
+										<span class="fw-bold text-muted"><i
+											class="bi bi-palette me-2"></i>Color Identificador:</span>
+										<div class="d-flex align-items-center">
+											<span class="badge rounded-circle shadow-sm me-2"
+												th:style="'background-color: ' + ${categoria.colorIdentificador} + '; width: 20px; height: 20px; display: inline-block; border: 2px solid var(--bs-border-color);'">
+											</span> <span class="fw-medium text-body"
+												th:text="${categoria.colorIdentificador}">#000000</span>
+										</div>
+									</li>
+
+									<li
+										class="list-group-item d-flex justify-content-between align-items-center px-4 py-3 bg-body-tertiary">
+										<span class="fw-bold text-muted"><i
+											class="bi bi-toggle-on me-2"></i>Estado:</span> <span
+										th:if="${categoria.estado == 1}"
+										class="badge bg-success bg-opacity-10 text-success border border-success-subtle rounded-pill px-3 py-2 fs-6">Activa</span>
+										<span th:if="${categoria.estado == 0}"
+										class="badge bg-danger bg-opacity-10 text-danger border border-danger-subtle rounded-pill px-3 py-2 fs-6">Inactiva</span>
+									</li>
+
+								</ul>
+
+								<div class="mt-4 p-4 bg-body-tertiary rounded border">
+									<h6 class="fw-bold text-primary mb-2">
+										<i class="bi bi-card-text me-1"></i>Descripción
+									</h6>
+									<p class="card-text text-muted fs-6 mb-0"
+										th:text="${categoria.descripcion}">Descripción de la
+										categoría.</p>
+								</div>
+							</div>
+						</div>
+
+					</div>
+				</div>
+			</div>
+		</main>
+
+		<footer th:replace="~{fragments/fragmentos :: pie-pagina}"></footer>
+	</div>
+</body>
+</html>

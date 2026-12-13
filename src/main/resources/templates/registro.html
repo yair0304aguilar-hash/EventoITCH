@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/fragmentos :: head}"></head>
+<body
+	class="d-flex align-items-center justify-content-center min-vh-100 bg-body-tertiary py-4">
+
+	<div class="container">
+		<div class="row justify-content-center">
+			<div class="col-md-7 col-lg-6">
+
+				<div class="card border-0 shadow-lg rounded-4 bg-body p-4 p-md-5">
+
+					<div class="text-center mb-4">
+						<div
+							class="d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary rounded-circle mb-3"
+							style="width: 60px; height: 60px;">
+							<i class="bi bi-mortarboard-fill fs-3"></i>
+						</div>
+						<h3 class="fw-bold text-body">Crear Cuenta en EventoITCH</h3>
+						<p class="text-muted small">Regístrate como estudiante para
+							inscribirte a eventos y obtener tu pase QR</p>
+					</div>
+
+					<div th:if="${msgError != null}"
+						class="alert alert-danger alert-dismissible fade show border-0 shadow-sm py-2"
+						role="alert">
+						<small><i class="bi bi-exclamation-triangle-fill me-1"></i>
+							<span th:text="${msgError}"></span></small>
+						<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+					</div>
+
+					<form th:action="@{/guardarRegistro}" method="post"
+						enctype="multipart/form-data" th:object="${usuario}">
+
+						<div class="row g-3">
+							<div class="col-md-6">
+								<label for="nombre"
+									class="form-label text-muted fw-semibold small">Nombre(s)</label>
+								<input type="text" id="nombre" th:field="*{nombre}"
+									class="form-control bg-body-secondary border-0 text-body"
+									required>
+							</div>
+
+							<div class="col-md-6">
+								<label for="apellidos"
+									class="form-label text-muted fw-semibold small">Apellidos</label>
+								<input type="text" id="apellidos" th:field="*{apellidos}"
+									class="form-control bg-body-secondary border-0 text-body"
+									required>
+							</div>
+
+							<div class="col-md-6">
+								<label for="numeroControl"
+									class="form-label text-muted fw-semibold small">Número
+									de Control (o RFC si no eres estudiante)</label> <input type="text" id="numeroControl"
+									th:field="*{numeroControl}"
+									class="form-control bg-body-secondary border-0 text-body"
+									placeholder="..." required>
+							</div>
+
+							<div class="col-md-6">
+								<label for="telefono"
+									class="form-label text-muted fw-semibold small">Teléfono</label>
+								<input type="text" id="telefono" th:field="*{telefono}"
+									class="form-control bg-body-secondary border-0 text-body"
+									placeholder="747 000 0000">
+							</div>
+
+							<div class="col-md-6">
+								<label for="email"
+									class="form-label text-muted fw-semibold small">Correo
+									Institucional o Personal</label> <input type="email" id="email"
+									th:field="*{email}"
+									class="form-control bg-body-secondary border-0 text-body"
+									placeholder="l21520123@chilpancingo.tecnm.mx" required>
+							</div>
+
+							<div class="col-md-6">
+								<label for="archivoImagen"
+									class="form-label text-muted fw-semibold small">Fotografía
+									(Opcional)</label> <input type="file" id="archivoImagen"
+									name="archivoImagen"
+									class="form-control bg-body-secondary border-0 text-body"
+									accept="image/png, image/jpeg, image/webp">
+							</div>
+
+							<div class="col-md-6">
+								<label for="username"
+									class="form-label text-muted fw-semibold small">Nombre
+									de Usuario (Login)</label> <input type="text" id="username"
+									name="username"
+									class="form-control bg-body-secondary border-0 text-body"
+									placeholder="Ej. 21520123" required>
+							</div>
+
+							<div class="col-md-6">
+								<label for="password"
+									class="form-label text-muted fw-semibold small">Contraseña</label>
+								<input type="password" id="password" name="password"
+									class="form-control bg-body-secondary border-0 text-body"
+									placeholder="Mínimo 6 caracteres" required>
+							</div>
+						</div>
+
+						<div class="d-grid gap-2 mt-4">
+							<button type="submit"
+								class="btn btn-primary fw-bold py-2 shadow-sm">Registrarme</button>
+							<a th:href="@{/login}"
+								class="btn btn-outline-secondary fw-semibold py-2 border-0">Ya
+								tengo cuenta, iniciar sesión</a>
+						</div>
+					</form>
+
+				</div>
+
+			</div>
+		</div>
+	</div>
+
+</body>
+</html>

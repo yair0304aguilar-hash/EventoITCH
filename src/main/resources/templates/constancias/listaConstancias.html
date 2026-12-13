@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head th:replace="~{fragments/fragmentos :: head}"></head>
+<body class="d-flex min-vh-100">
+
+	<nav th:replace="~{fragments/fragmentos :: sidebar}"></nav>
+
+	<div class="flex-grow-1 d-flex flex-column bg-body-tertiary"
+		style="min-width: 0;">
+		<header th:replace="~{fragments/fragmentos :: topbar}"></header>
+
+		<main class="p-4 flex-grow-1">
+			<div class="container-fluid">
+
+				<!-- Encabezado Dasher -->
+				<div class="card text-white border-0 shadow-sm mb-4 rounded-4"
+					style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+					<div
+						class="card-body p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+						<div>
+							<h3 class="mb-1 fw-bold" style="letter-spacing: 1px;">
+								<i class="bi bi-award-fill text-warning me-2"></i>Constancias de
+								Participación
+							</h3>
+							<p class="mb-0 text-white-50 small">Generación oficial en
+								formato PDF con folio y validación QR</p>
+						</div>
+					</div>
+				</div>
+
+				<!-- Alertas -->
+				<div th:if="${msg != null}"
+					class="alert alert-success alert-dismissible fade show shadow-sm border-0"
+					role="alert">
+					<i class="bi bi-check-circle-fill me-2"></i><span th:text="${msg}"></span>
+					<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+				</div>
+				<div th:if="${msgError != null}"
+					class="alert alert-danger alert-dismissible fade show shadow-sm border-0"
+					role="alert">
+					<i class="bi bi-exclamation-triangle-fill me-2"></i><span
+						th:text="${msgError}"></span>
+					<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+				</div>
+
+				<div class="card border-0 shadow-sm mb-4 bg-body"
+					sec:authorize="hasAnyAuthority('ADMINISTRADOR', 'ORGANIZADOR')">
+					<div class="card-body p-4">
+						<h6 class="fw-bold text-primary text-uppercase mb-3">
+							<i class="bi bi-percent me-2"></i>Criterio de Asistencia para
+							Emitir Constancia (Por Evento)
+						</h6>
+						<form th:action="@{/constancias/configurarPorcentaje}"
+							method="post" class="row g-3 align-items-end">
+							<div class="col-md-5">
+								<label for="eventoId"
+									class="form-label fw-semibold text-muted small">Seleccionar
+									Evento</label> <select class="form-select bg-body-tertiary border-0"
+									id="eventoId" name="eventoId" required>
+									<option value="" disabled selected>Elige un evento...</option>
+									<option th:each="ev : ${eventos}" th:value="${ev.id}"
+										th:text="${ev.titulo} + ' (Actual: ' + ${ev.porcentajeAsistenciaMinimo} + '%)'"></option>
+								</select>
+							</div>
+							<div class="col-md-4">
+								<label for="porcentaje"
+									class="form-label fw-semibold text-muted small">Porcentaje
+									Mínimo Requerido</label> <select
+									class="form-select bg-body-tertiary border-0" id="porcentaje"
+									name="porcentaje" required>
+									<option value="100">100% de asistencia</option>
+									<option value="90">90% de asistencia</option>
+									<option value="80" selected>80% de asistencia</option>
+								</select>
+							</div>
+							<div class="col-md-3 d-grid">
+								<button type="submit" class="btn btn-primary fw-bold shadow-sm">
+									<i class="bi bi-save me-1"></i> Guardar Criterio
+								</button>
+							</div>
+						</form>
+					</div>
+				</div>
+
+				<div class="card border-0 shadow-sm mb-4 bg-body"
+					th:if="${!#lists.isEmpty(misElegibles)}">
+					<div class="card-header bg-transparent border-bottom py-3 px-4">
+						<h6 class="fw-bold text-body mb-0">
+							<i class="bi bi-file-earmark-check text-success me-2"></i>Mis
+							Constancias Disponibles
+						</h6>
+					</div>
+					<div class="card-body p-0">
+						<div class="table-responsive">
+							<table class="table table-hover align-middle mb-0">
+								<thead class="table-light text-muted text-uppercase"
+									style="font-size: 0.85rem;">
+									<tr>
+										<th class="ps-4">Evento</th>
+										<th class="text-center">Asistencia Mínima</th>
+										<th class="text-center">Tu Asistencia</th>
+										<th class="text-center">Estatus</th>
+										<th class="text-center pe-4">Documento PDF</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr th:each="item : ${misElegibles}">
+										<td class="ps-4 fw-bold text-body"
+											th:text="${item.evento.titulo}">Evento</td>
+										<td class="text-center"><span
+											class="badge bg-secondary bg-opacity-10 text-secondary border"
+											th:text="${item.porcentajeRequerido} + '%'">80%</span></td>
+										<td class="text-center fw-bold"
+											th:classappend="${item.cumple} ? 'text-success' : 'text-danger'"
+											th:text="${item.porcentajeReal} + '%'">100%</td>
+										<td class="text-center"><span th:if="${item.cumple}"
+											class="badge bg-success bg-opacity-10 text-success border border-success-subtle px-2 py-1">
+												<i class="bi bi-check-circle me-1"></i>Acreditado
+										</span> <span th:unless="${item.cumple}"
+											class="badge bg-warning bg-opacity-10 text-warning border border-warning-subtle px-2 py-1">
+												<i class="bi bi-hourglass-split me-1"></i>Asistencia
+												insuficiente
+										</span></td>
+										<td class="text-center pe-4">
+											<div th:if="${item.cumple}" class="btn-group shadow-sm">
+												<a
+													th:href="@{/constancias/pdf/{id}(id=${item.evento.id}, descargar=false)}"
+													target="_blank"
+													class="btn btn-sm btn-outline-primary fw-semibold"> <i
+													class="bi bi-eye me-1"></i> Ver
+												</a> <a
+													th:href="@{/constancias/pdf/{id}(id=${item.evento.id}, descargar=true)}"
+													class="btn btn-sm btn-danger fw-semibold"> <i
+													class="bi bi-file-earmark-pdf me-1"></i> Descargar PDF
+												</a>
+											</div> <span th:unless="${item.cumple}" class="text-muted small">No
+												disponible</span>
+										</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+
+				<!-- Historial de Constancias Emitidas -->
+				<div class="card border-0 shadow-sm bg-body">
+					<div class="card-header bg-transparent border-bottom py-3 px-4">
+						<h6 class="fw-bold text-body mb-0">
+							<i class="bi bi-journal-check text-primary me-2"></i>Historial de
+							Constancias Emitidas
+						</h6>
+					</div>
+					<div class="card-body p-0">
+						<div class="table-responsive">
+							<table class="table table-hover align-middle mb-0">
+								<thead class="table-light text-muted text-uppercase"
+									style="font-size: 0.85rem;">
+									<tr>
+										<th class="ps-4">Folio Único</th>
+										<th>Participante</th>
+										<th>Evento</th>
+										<th>Fecha Emisión</th>
+										<th class="text-center pe-4">Acciones</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr th:each="c : ${listaConstancias}">
+										<td class="ps-4 fw-bold text-primary"
+											th:text="${c.folioUnico}">FOLIO</td>
+										<td>
+											<div class="fw-semibold text-body"
+												th:text="${c.estudiante.nombreCompleto}">Nombre</div> <small
+											class="text-muted" th:text="${c.estudiante.numeroControl}"></small>
+										</td>
+										<td class="text-body" th:text="${c.evento.titulo}">Evento</td>
+										<td class="text-muted small"
+											th:text="${#temporals.format(c.fechaEmision, 'dd/MM/yyyy HH:mm')}">Fecha</td>
+										<td class="text-center pe-4"><a
+											th:href="@{/constancias/pdf/{evId}(evId=${c.evento.id}, usuarioId=${c.estudiante.id}, descargar=true)}"
+											class="btn btn-sm btn-outline-danger fw-semibold"> <i
+												class="bi bi-download me-1"></i> PDF
+										</a></td>
+									</tr>
+									<tr th:if="${#lists.isEmpty(listaConstancias)}">
+										<td colspan="5" class="text-center py-4 text-muted">Aún
+											no hay constancias emitidas registradas.</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+
+			</div>
+		</main>
+
+		<footer th:replace="~{fragments/fragmentos :: pie-pagina}"></footer>
+	</div>
+</body>
+</html>

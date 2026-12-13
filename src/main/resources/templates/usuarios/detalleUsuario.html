@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/fragmentos :: head}"></head>
+<body class="d-flex min-vh-100">
+
+	<nav th:replace="~{fragments/fragmentos :: sidebar}"></nav>
+
+	<div class="flex-grow-1 d-flex flex-column bg-body-tertiary"
+		style="min-width: 0;">
+		<header th:replace="~{fragments/fragmentos :: topbar}"></header>
+
+		<main class="p-4 flex-grow-1">
+			<div class="container-fluid">
+				<div class="row justify-content-center">
+					<div class="col-lg-8 col-md-10">
+
+						<div class="card text-white border-0 shadow-sm mb-4 rounded-4"
+							style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+							<div
+								class="card-body p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+								<h3 class="mb-0 fw-bold" style="letter-spacing: 1px;">
+									<i class="bi bi-person-vcard-fill text-success me-2"></i>Perfil
+									de Usuario
+								</h3>
+								<a th:href="@{/usuarios/listaUsuarios}"
+									class="btn btn-outline-light fw-semibold shadow-sm"> <i
+									class="bi bi-arrow-left me-1"></i> Regresar a la Lista
+								</a>
+							</div>
+						</div>
+
+						<div class="card shadow-sm border-0 bg-body">
+							<div
+								class="card-header bg-transparent border-bottom py-4 text-center">
+								<!-- Fotografía del usuario -->
+								<img
+									th:if="${usuario.fotografia != null and !#strings.isEmpty(usuario.fotografia)}"
+									th:src="@{/usuarios-img/{img}(img=${usuario.fotografia})}"
+									alt="Foto de perfil"
+									class="rounded-circle border border-3 border-primary shadow mb-3 object-fit-cover"
+									style="width: 120px; height: 120px;">
+
+								<div
+									th:if="${usuario.fotografia == null or #strings.isEmpty(usuario.fotografia)}"
+									class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center fw-bold shadow mb-3"
+									style="width: 120px; height: 120px; font-size: 42px;">
+									<span th:text="${#strings.substring(usuario.nombre, 0, 1)}">U</span>
+								</div>
+
+								<h4 class="card-title text-body mb-0 fw-bold"
+									th:text="${usuario.nombreCompleto}"></h4>
+							</div>
+							<div class="card-body p-4 p-md-5">
+								<ul class="list-group list-group-flush border rounded shadow-sm">
+									<li
+										class="list-group-item d-flex justify-content-between align-items-center px-4 py-3 bg-body-tertiary">
+										<span class="fw-bold text-muted"><i
+											class="bi bi-hash me-2"></i>ID:</span> <span
+										class="badge bg-primary rounded-pill fs-6 px-3"
+										th:text="${usuario.id}"></span>
+									</li>
+									<li
+										class="list-group-item d-flex justify-content-between align-items-center px-4 py-3 bg-body">
+										<span class="fw-bold text-muted"><i
+											class="bi bi-card-heading me-2"></i>Número de Control / RFC:</span>
+										<span class="fw-bold text-body"
+										th:text="${usuario.numeroControl}"></span>
+									</li>
+									<li
+										class="list-group-item d-flex justify-content-between align-items-center px-4 py-3 bg-body-tertiary">
+										<span class="fw-bold text-muted"><i
+											class="bi bi-envelope me-2"></i>Correo Electrónico:</span> <span
+										class="fw-medium text-primary" th:text="${usuario.email}"></span>
+									</li>
+									<li
+										class="list-group-item d-flex justify-content-between align-items-center px-4 py-3 bg-body">
+										<span class="fw-bold text-muted"><i
+											class="bi bi-telephone me-2"></i>Teléfono:</span> <span
+										class="fw-medium text-body"
+										th:text="${usuario.telefono != null && !usuario.telefono.isEmpty() ? usuario.telefono : 'No registrado'}"></span>
+									</li>
+									<li
+										class="list-group-item d-flex justify-content-between align-items-center px-4 py-3 bg-body-tertiary">
+										<span class="fw-bold text-muted"><i
+											class="bi bi-person-badge me-2"></i>Tipo de Usuario:</span> <span
+										class="badge bg-info bg-opacity-10 text-info border border-info-subtle rounded-pill px-3 py-2 fs-6"
+										th:text="${usuario.tipoUsuario != null ? usuario.tipoUsuario.nombre : 'Sin rol'}"></span>
+									</li>
+									<li
+										class="list-group-item d-flex justify-content-between align-items-center px-4 py-3 bg-body"
+										th:if="${auth != null}"><span class="fw-bold text-muted"><i
+											class="bi bi-person-lock me-2"></i>Usuario de Acceso
+											(Username):</span> <span class="fw-bold text-success"
+										th:text="${auth.username}"></span></li>
+									<li
+										class="list-group-item d-flex justify-content-between align-items-center px-4 py-3 bg-body-tertiary"
+										th:if="${auth != null}"><span class="fw-bold text-muted"><i
+											class="bi bi-clock-history me-2"></i>Último Acceso:</span> <span
+										class="text-muted"
+										th:text="${auth.ultimoAcceso != null ? #temporals.format(auth.ultimoAcceso, 'dd/MM/yyyy HH:mm') : 'Nunca ha iniciado sesión'}"></span>
+									</li>
+									<li
+										class="list-group-item d-flex justify-content-between align-items-center px-4 py-3 bg-body">
+										<span class="fw-bold text-muted"><i
+											class="bi bi-toggle-on me-2"></i>Estado:</span> <span
+										th:if="${usuario.estado == 1}"
+										class="badge bg-success bg-opacity-10 text-success border border-success-subtle rounded-pill px-3 py-2 fs-6">Activo</span>
+										<span th:if="${usuario.estado == 0}"
+										class="badge bg-danger bg-opacity-10 text-danger border border-danger-subtle rounded-pill px-3 py-2 fs-6">Inactivo</span>
+									</li>
+								</ul>
+							</div>
+						</div>
+
+					</div>
+				</div>
+			</div>
+		</main>
+
+		<footer th:replace="~{fragments/fragmentos :: pie-pagina}"></footer>
+	</div>
+</body>
+</html>

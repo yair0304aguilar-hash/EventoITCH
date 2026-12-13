@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/fragmentos :: head}"></head>
+<body class="d-flex min-vh-100">
+
+	<nav th:replace="~{fragments/fragmentos :: sidebar}"></nav>
+
+	<div class="flex-grow-1 d-flex flex-column bg-body-tertiary"
+		style="min-width: 0;">
+		<header th:replace="~{fragments/fragmentos :: topbar}"></header>
+
+		<main class="p-4 flex-grow-1">
+			<div class="container-fluid">
+				<div class="row justify-content-center">
+					<div class="col-lg-9 col-md-11">
+
+						<div class="card text-white border-0 shadow-sm mb-4 rounded-4"
+							style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+							<div
+								class="card-body p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+								<h3 class="mb-0 fw-bold" style="letter-spacing: 1px;">
+									<i class="bi bi-person-plus-fill text-success me-2"></i> <span
+										th:text="${usuario.id == null} ? 'Registrar Usuario' : 'Editar Usuario'">Registrar
+										Usuario</span>
+								</h3>
+								<a th:href="@{/usuarios/listaUsuarios}"
+									class="btn btn-outline-light fw-semibold shadow-sm"> <i
+									class="bi bi-arrow-left me-1"></i> Regresar
+								</a>
+							</div>
+						</div>
+
+						<div class="card shadow-sm border-0 bg-body">
+							<div class="card-body p-4 p-md-5">
+								<form th:action="@{/usuarios/guardar}" method="POST"
+									enctype="multipart/form-data" th:object="${usuario}">
+									<input type="hidden" th:field="*{id}"> <input
+										type="hidden" th:field="*{fotografia}">
+
+									<h6 class="fw-bold text-primary text-uppercase mb-3">
+										<i class="bi bi-person-lines-fill me-1"></i> Datos Personales
+										e Institucionales
+									</h6>
+
+									<div class="row g-3">
+										<div class="col-md-6 mb-2">
+											<label for="nombre" class="form-label fw-bold text-muted">Nombre(s)</label>
+											<input type="text" class="form-control" id="nombre"
+												th:field="*{nombre}" required>
+										</div>
+
+										<div class="col-md-6 mb-2">
+											<label for="apellidos" class="form-label fw-bold text-muted">Apellidos</label>
+											<input type="text" class="form-control" id="apellidos"
+												th:field="*{apellidos}" required>
+										</div>
+
+										<div class="col-md-6 mb-2">
+											<label for="numeroControl"
+												class="form-label fw-bold text-muted">Número de
+												Control o RFC</label> <input type="text" class="form-control"
+												id="numeroControl" th:field="*{numeroControl}"
+												placeholder="Ej. 21520123" required>
+										</div>
+
+										<div class="col-md-6 mb-2">
+											<label for="tipoUsuario"
+												class="form-label fw-bold text-muted">Tipo de
+												Usuario (Rol)</label> <select class="form-select" id="tipoUsuario"
+												th:field="*{tipoUsuario.id}" required>
+												<option value="" disabled selected>Seleccione un
+													tipo de usuario...</option>
+												<option th:each="tipo : ${tiposUsuario}"
+													th:value="${tipo.id}" th:text="${tipo.nombre}"></option>
+											</select>
+										</div>
+
+										<div class="col-md-6 mb-2">
+											<label for="email" class="form-label fw-bold text-muted">Correo
+												Electrónico</label> <input type="email" class="form-control"
+												id="email" th:field="*{email}"
+												placeholder="usuario@itch.edu.mx" required>
+										</div>
+
+										<div class="col-md-6 mb-2">
+											<label for="telefono" class="form-label fw-bold text-muted">Teléfono</label>
+											<input type="text" class="form-control" id="telefono"
+												th:field="*{telefono}" placeholder="747 000 0000">
+										</div>
+
+										<div class="col-md-6 mb-2">
+											<label for="estado" class="form-label fw-bold text-muted">Estado</label>
+											<select class="form-select" id="estado" th:field="*{estado}">
+												<option value="1">Activo (1)</option>
+												<option value="0">Inactivo (0)</option>
+											</select>
+										</div>
+
+										<div class="col-md-6 mb-2">
+											<label for="archivoImagen"
+												class="form-label fw-bold text-muted">Fotografía
+												(Opcional)</label> <input type="file" class="form-control"
+												id="archivoImagen" name="archivoImagen"
+												accept="image/png, image/jpeg">
+										</div>
+									</div>
+
+									<hr class="my-4">
+
+									<h6 class="fw-bold text-success text-uppercase mb-3">
+										<i class="bi bi-key-fill me-1"></i> Credenciales de Acceso
+										(Tabla Autenticación)
+									</h6>
+
+									<div class="row g-3">
+										<div class="col-md-6 mb-2">
+											<label for="username" class="form-label fw-bold text-muted">Nombre
+												de Usuario (Username)</label> <input type="text"
+												class="form-control" id="username" name="username"
+												th:value="${auth.username}"
+												placeholder="Ej. 21520123 o juan.perez" required>
+										</div>
+
+										<div class="col-md-6 mb-2">
+											<label for="password" class="form-label fw-bold text-muted">Contraseña</label>
+											<input type="password" class="form-control" id="password"
+												name="password" th:required="${usuario.id == null}"
+												th:placeholder="${usuario.id == null} ? 'Contraseña de acceso' : 'Dejar vacío para conservar actual'">
+										</div>
+									</div>
+
+									<hr class="my-4">
+									<div class="d-flex justify-content-end gap-2">
+										<a th:href="@{/usuarios/listaUsuarios}"
+											class="btn btn-outline-secondary px-4 fw-semibold">Cancelar</a>
+										<button type="submit"
+											class="btn btn-primary px-4 fw-bold shadow-sm">
+											<i class="bi bi-save me-2"></i>Guardar Usuario
+										</button>
+									</div>
+								</form>
+							</div>
+						</div>
+
+					</div>
+				</div>
+			</div>
+		</main>
+
+		<footer th:replace="~{fragments/fragmentos :: pie-pagina}"></footer>
+	</div>
+</body>
+</html>

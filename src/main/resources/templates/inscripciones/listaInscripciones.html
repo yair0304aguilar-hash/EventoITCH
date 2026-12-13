@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head th:replace="~{fragments/fragmentos :: head}"></head>
+<body class="d-flex min-vh-100">
+
+	<nav th:replace="~{fragments/fragmentos :: sidebar}"></nav>
+
+	<div class="flex-grow-1 d-flex flex-column bg-body-tertiary"
+		style="min-width: 0;">
+		<header th:replace="~{fragments/fragmentos :: topbar}"></header>
+
+		<main class="p-4 flex-grow-1">
+			<div class="container-fluid">
+
+				<!-- Encabezado Dasher -->
+				<div class="card text-white border-0 shadow-sm mb-4 rounded-4"
+					style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+					<div
+						class="card-body p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+						<div>
+							<h3 class="mb-1 fw-bold" style="letter-spacing: 1px;">
+								<i class="bi bi-pencil-square text-success me-2"></i> <span
+									sec:authorize="hasAnyAuthority('ADMINISTRADOR', 'ORGANIZADOR')">Control
+									de Inscripciones</span> <span
+									sec:authorize="!hasAnyAuthority('ADMINISTRADOR', 'ORGANIZADOR')">Mis
+									Eventos Inscritos</span>
+							</h3>
+							<p class="mb-0 text-white-50 small">
+								<span
+									sec:authorize="hasAnyAuthority('ADMINISTRADOR', 'ORGANIZADOR')">Gestión
+									de cupos por evento y lista de espera automática</span> <span
+									sec:authorize="!hasAnyAuthority('ADMINISTRADOR', 'ORGANIZADOR')">Consulta
+									tus inscripciones activas, lista de espera o cancelaciones</span>
+							</p>
+						</div>
+						<a th:href="@{/inscripciones/nuevaInscripcion}"
+							sec:authorize="hasAnyAuthority('ADMINISTRADOR', 'ORGANIZADOR', 'ESTUDIANTE')"
+							class="btn btn-primary fw-semibold shadow-sm"> <i
+							class="bi bi-person-plus-fill me-1"></i> <span
+							sec:authorize="hasAuthority('ESTUDIANTE')">Inscribirme a
+								un Evento</span> <span
+							sec:authorize="hasAnyAuthority('ADMINISTRADOR', 'ORGANIZADOR')">Nueva
+								Inscripción</span>
+						</a>
+					</div>
+				</div>
+
+				<!-- Alertas -->
+				<div th:if="${msg != null}"
+					class="alert alert-success alert-dismissible fade show shadow-sm border-0"
+					role="alert">
+					<i class="bi bi-check-circle-fill me-2"></i><span th:text="${msg}"></span>
+					<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+				</div>
+				<div th:if="${msgWarning != null}"
+					class="alert alert-warning alert-dismissible fade show shadow-sm border-0"
+					role="alert">
+					<i class="bi bi-hourglass-split me-2"></i><span
+						th:text="${msgWarning}"></span>
+					<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+				</div>
+				<div th:if="${msgError != null}"
+					class="alert alert-danger alert-dismissible fade show shadow-sm border-0"
+					role="alert">
+					<i class="bi bi-exclamation-triangle-fill me-2"></i><span
+						th:text="${msgError}"></span>
+					<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+				</div>
+
+				<!-- Buscador -->
+				<div class="card border-0 shadow-sm mb-4 bg-body">
+					<div class="card-body">
+						<form th:action="@{/inscripciones/buscar}" method="get"
+							class="row g-3 align-items-end">
+							<div class="col-md-6">
+								<label class="form-label fw-semibold text-muted small"
+									sec:authorize="hasAnyAuthority('ADMINISTRADOR', 'ORGANIZADOR')">Buscar
+									estudiante o evento</label> <label
+									class="form-label fw-semibold text-muted small"
+									sec:authorize="!hasAnyAuthority('ADMINISTRADOR', 'ORGANIZADOR')">Buscar
+									en mis eventos</label> <input type="text"
+									class="form-control bg-body-tertiary border-0" name="query"
+									placeholder="Título del evento o matrícula...">
+							</div>
+							<div class="col-md-4">
+								<label class="form-label fw-semibold text-muted small">Filtrar
+									por estado</label> <select
+									class="form-select bg-body-tertiary border-0" name="estado">
+									<option value="">Todos los estados</option>
+									<option value="INSCRITO">Inscritos</option>
+									<option value="EN_LISTA_ESPERA">En Lista de Espera</option>
+									<option value="CANCELADO">Cancelados</option>
+								</select>
+							</div>
+							<div class="col-md-2 d-grid">
+								<button type="submit" class="btn btn-primary fw-bold">
+									<i class="bi bi-search me-1"></i> Buscar
+								</button>
+							</div>
+						</form>
+					</div>
+				</div>
+
+				<!-- Tabla -->
+				<div class="card border-0 shadow-sm bg-body">
+					<div class="card-body p-0">
+						<div class="table-responsive">
+							<table class="table table-hover align-middle mb-0">
+								<thead class="table-light text-muted text-uppercase"
+									style="font-size: 0.85rem;">
+									<tr>
+										<th class="ps-4">ID</th>
+										<th>Matrícula / RFC</th>
+										<th>Participante</th>
+										<th>Evento</th>
+										<th class="text-center">Fecha y Hora Registro</th>
+										<th class="text-center">Estado</th>
+										<th class="text-center pe-4">Acción</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr th:each="tmpIns : ${listaInscripciones}">
+										<td class="ps-4 fw-bold text-muted" th:text="${tmpIns.id}"></td>
+										<td class="fw-semibold text-muted"
+											th:text="${tmpIns.usuario != null ? tmpIns.usuario.numeroControl : '-'}"></td>
+										<td class="fw-semibold text-body"
+											th:text="${tmpIns.usuario != null ? tmpIns.usuario.nombreCompleto : '-'}"></td>
+										<td class="text-primary fw-medium"
+											th:text="${tmpIns.evento.titulo}"></td>
+										<td class="text-center"><span
+											class="badge bg-body-secondary text-body border"
+											th:text="${#temporals.format(tmpIns.fechaInscripcion, 'dd/MM/yyyy HH:mm')}"></span>
+										</td>
+
+										<td class="text-center"><span
+											th:if="${tmpIns.estado == 'INSCRITO'}"
+											class="badge bg-success bg-opacity-10 text-success border border-success-subtle px-2 py-1">
+												Inscrito </span> <span
+											th:if="${tmpIns.estado == 'EN_LISTA_ESPERA'}"
+											class="badge bg-warning bg-opacity-10 text-warning border border-warning-subtle px-2 py-1">
+												En Lista de Espera </span> <span
+											th:if="${tmpIns.estado == 'CANCELADO'}"
+											class="badge bg-danger bg-opacity-10 text-danger border border-danger-subtle px-2 py-1">
+												Cancelado </span></td>
+
+										<td class="text-center pe-4">
+											<div class="btn-group shadow-sm">
+												<a th:href="@{/inscripciones/detalle/{id}(id=${tmpIns.id})}"
+													class="btn btn-sm btn-light border" title="Ver detalle">
+													<i class="bi bi-eye"></i>
+												</a> <a
+													sec:authorize="hasAnyAuthority('ADMINISTRADOR', 'ORGANIZADOR')"
+													th:href="@{/inscripciones/editar/{id}(id=${tmpIns.id})}"
+													class="btn btn-sm btn-light border text-primary"
+													title="Editar"> <i class="bi bi-pencil"></i>
+												</a> <a th:if="${tmpIns.estado != 'CANCELADO'}"
+													th:href="@{/inscripciones/cancelar/{id}(id=${tmpIns.id})}"
+													class="btn btn-sm btn-light border text-warning"
+													title="Cancelar inscripción"
+													onclick="return confirm('¿Seguro que deseas cancelar esta inscripción?');">
+													<i class="bi bi-x-circle"></i>
+												</a> <a
+													sec:authorize="hasAnyAuthority('ADMINISTRADOR', 'ORGANIZADOR')"
+													th:href="@{/inscripciones/eliminar(id=${tmpIns.id})}"
+													class="btn btn-sm btn-light border text-danger"
+													title="Eliminar registro"
+													onclick="return confirm('¿Eliminar permanentemente este registro?');">
+													<i class="bi bi-trash"></i>
+												</a>
+											</div>
+										</td>
+									</tr>
+									<tr th:if="${#lists.isEmpty(listaInscripciones)}">
+										<td colspan="7" class="text-center text-muted py-4"><span
+											sec:authorize="hasAnyAuthority('ADMINISTRADOR', 'ORGANIZADOR')">No
+												hay inscripciones registradas todavía.</span> <span
+											sec:authorize="!hasAnyAuthority('ADMINISTRADOR', 'ORGANIZADOR')">Aún
+												no estás inscrito en ningún evento.</span></td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+
+			</div>
+		</main>
+
+		<footer th:replace="~{fragments/fragmentos :: pie-pagina}"></footer>
+	</div>
+</body>
+</html>

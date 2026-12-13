@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/fragmentos :: head}"></head>
+<body class="d-flex min-vh-100">
+
+	<nav th:replace="~{fragments/fragmentos :: sidebar}"></nav>
+
+	<div class="flex-grow-1 d-flex flex-column bg-body-tertiary"
+		style="min-width: 0;">
+		<header th:replace="~{fragments/fragmentos :: topbar}"></header>
+
+		<main class="p-4 flex-grow-1">
+			<div class="container-fluid">
+
+				<!-- Encabezado Dasher -->
+				<div class="card text-white border-0 shadow-sm mb-4 rounded-4"
+					style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+					<div
+						class="card-body p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+						<div>
+							<h3 class="mb-1 fw-bold" style="letter-spacing: 1px;">
+								<i class="bi bi-bar-chart-line-fill text-info me-2"></i>Reportes
+								y Estadísticas Institucionales
+							</h3>
+							<p class="mb-0 text-white-50 small">Consulta participaciones
+								por evento, día específico o rango de fechas con exportación PDF</p>
+						</div>
+					</div>
+				</div>
+
+				<!-- Panel de Filtros de Búsqueda -->
+				<div class="card border-0 shadow-sm mb-4 bg-body">
+					<div class="card-body p-4">
+						<h6 class="fw-bold text-primary text-uppercase mb-3">
+							<i class="bi bi-funnel-fill me-2"></i>Filtros de Consulta (JPA)
+						</h6>
+						<form th:action="@{/reportes/listaReportes}" method="get"
+							class="row g-3 align-items-end">
+							<div class="col-md-4">
+								<label for="eventoId"
+									class="form-label fw-semibold text-muted small">Evento
+									(Estudiantes - Evento)</label> <select
+									class="form-select bg-body-tertiary border-0" id="eventoId"
+									name="eventoId">
+									<option value="">-- Todos los eventos --</option>
+									<option th:each="ev : ${eventos}" th:value="${ev.id}"
+										th:text="${ev.titulo}"
+										th:selected="${eventoIdSeleccionado != null and eventoIdSeleccionado == ev.id}"></option>
+								</select>
+							</div>
+
+							<div class="col-md-2">
+								<label for="fechaExacta"
+									class="form-label fw-semibold text-muted small">Día
+									Específico</label> <input type="date"
+									class="form-control bg-body-tertiary border-0" id="fechaExacta"
+									name="fechaExacta" th:value="${fechaExactaSeleccionada}">
+							</div>
+
+							<div class="col-md-2">
+								<label for="fechaInicio"
+									class="form-label fw-semibold text-muted small">Desde
+									(Rango)</label> <input type="date"
+									class="form-control bg-body-tertiary border-0" id="fechaInicio"
+									name="fechaInicio" th:value="${fechaInicioSeleccionada}">
+							</div>
+
+							<div class="col-md-2">
+								<label for="fechaFin"
+									class="form-label fw-semibold text-muted small">Hasta
+									(Rango)</label> <input type="date"
+									class="form-control bg-body-tertiary border-0" id="fechaFin"
+									name="fechaFin" th:value="${fechaFinSeleccionada}">
+							</div>
+
+							<div class="col-md-2 d-flex gap-2">
+								<button type="submit"
+									class="btn btn-primary fw-bold flex-grow-1 shadow-sm">
+									<i class="bi bi-search me-1"></i> Filtrar
+								</button>
+								<a th:href="@{/reportes/listaReportes}"
+									class="btn btn-outline-secondary" title="Limpiar filtros">
+									<i class="bi bi-arrow-counterclockwise"></i>
+								</a>
+							</div>
+						</form>
+					</div>
+				</div>
+
+				<!-- Tarjetas -->
+				<div class="row g-4 mb-4">
+					<div class="col-lg-4">
+						<div class="card border-0 shadow-sm h-100 bg-body">
+							<div
+								class="card-body p-4 d-flex flex-column justify-content-between">
+								<div>
+									<h6 class="fw-bold text-muted text-uppercase small mb-3">Resumen
+										de Resultados</h6>
+									<div
+										class="p-3 rounded-3 bg-primary bg-opacity-10 mb-3 d-flex justify-content-between align-items-center">
+										<span class="fw-semibold text-body">Total Registros</span> <span
+											class="fs-4 fw-bold text-primary"
+											th:text="${metricas.totalRegistros}">0</span>
+									</div>
+									<div
+										class="p-3 rounded-3 bg-success bg-opacity-10 mb-3 d-flex justify-content-between align-items-center">
+										<span class="fw-semibold text-body">Asistencias
+											Confirmadas</span> <span class="fs-4 fw-bold text-success"
+											th:text="${metricas.totalPresentes}">0</span>
+									</div>
+									<div
+										class="p-3 rounded-3 bg-danger bg-opacity-10 d-flex justify-content-between align-items-center">
+										<span class="fw-semibold text-body">Inasistencias /
+											Faltas</span> <span class="fs-4 fw-bold text-danger"
+											th:text="${metricas.totalAusentes}">0</span>
+									</div>
+								</div>
+
+								<div class="mt-4 pt-3 border-top d-grid gap-2">
+									<a
+										th:href="@{/reportes/listaReportes(eventoId=${eventoIdSeleccionado}, fechaExacta=${fechaExactaSeleccionada}, fechaInicio=${fechaInicioSeleccionada}, fechaFin=${fechaFinSeleccionada}, verPdf=true)}"
+										class="btn btn-outline-primary fw-bold"> <i
+										class="bi bi-file-earmark-richtext me-1"></i> Ver PDF
+									</a> <a
+										th:href="@{/reportes/pdf(eventoId=${eventoIdSeleccionado}, fechaExacta=${fechaExactaSeleccionada}, fechaInicio=${fechaInicioSeleccionada}, fechaFin=${fechaFinSeleccionada}, descargar=true)}"
+										class="btn btn-danger fw-bold shadow-sm"> <i
+										class="bi bi-file-earmark-pdf-fill me-1"></i> Descargar
+										Reporte PDF
+									</a>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- Gráfica de Resultados -->
+					<div class="col-lg-8">
+						<div class="card border-0 shadow-sm h-100 bg-body">
+							<div class="card-header bg-transparent border-bottom py-3 px-4">
+								<h6 class="fw-bold text-body mb-0">
+									<i class="bi bi-bar-chart-fill text-primary me-2"></i>Gráfica
+									de Asistencia por Evento
+								</h6>
+							</div>
+							<div
+								class="card-body p-4 d-flex align-items-center justify-content-center">
+								<canvas id="graficaReportes" style="max-height: 290px;"></canvas>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="card border-0 shadow-sm mb-4 bg-body" th:if="${verPdf}">
+					<div
+						class="card-header bg-transparent border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
+						<h6 class="fw-bold text-body mb-0">
+							<i class="bi bi-eye-fill text-danger me-2"></i>Vista Previa del
+							Documento Oficial PDF
+						</h6>
+						<div class="d-flex gap-2">
+							<a
+								th:href="@{/reportes/pdf(eventoId=${eventoIdSeleccionado}, fechaExacta=${fechaExactaSeleccionada}, fechaInicio=${fechaInicioSeleccionada}, fechaFin=${fechaFinSeleccionada}, descargar=true)}"
+								class="btn btn-sm btn-danger fw-bold"> <i
+								class="bi bi-download me-1"></i> Descargar PDF
+							</a> <a
+								th:href="@{/reportes/listaReportes(eventoId=${eventoIdSeleccionado}, fechaExacta=${fechaExactaSeleccionada}, fechaInicio=${fechaInicioSeleccionada}, fechaFin=${fechaFinSeleccionada}, verPdf=false)}"
+								class="btn btn-sm btn-outline-secondary"> Cerrar vista
+								previa </a>
+						</div>
+					</div>
+					<div class="card-body p-0">
+						<iframe
+							th:src="@{/reportes/pdf(eventoId=${eventoIdSeleccionado}, fechaExacta=${fechaExactaSeleccionada}, fechaInicio=${fechaInicioSeleccionada}, fechaFin=${fechaFinSeleccionada}, descargar=false)}"
+							style="width: 100%; height: 620px; border: none;"></iframe>
+					</div>
+				</div>
+
+				<div class="card border-0 shadow-sm bg-body">
+					<div class="card-header bg-transparent border-bottom py-3 px-4">
+						<h6 class="fw-bold text-body mb-0">
+							<i class="bi bi-table text-primary me-2"></i>Resultados en
+							Pantalla (Participantes — Evento)
+						</h6>
+					</div>
+					<div class="card-body p-0">
+						<div class="table-responsive">
+							<table class="table table-hover align-middle mb-0">
+								<thead class="table-light text-muted text-uppercase"
+									style="font-size: 0.85rem;">
+									<tr>
+										<th class="ps-4">Matrícula / RFC</th>
+										<th>Estudiante / Participante</th>
+										<th>Rol</th>
+										<th>Evento</th>
+										<th>Fecha y Hora</th>
+										<th class="text-center pe-4">Estado</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr th:each="r : ${resultados}">
+										<td class="ps-4 fw-bold text-primary"
+											th:text="${r.usuario != null ? r.usuario.numeroControl : 'N/A'}">22520000</td>
+										<td class="fw-semibold text-body"
+											th:text="${r.usuario != null ? r.usuario.nombreCompleto : 'Sin nombre'}">Nombre</td>
+										<td><span
+											class="badge bg-secondary bg-opacity-10 text-secondary border"
+											th:text="${r.usuario != null and r.usuario.tipoUsuario != null ? r.usuario.tipoUsuario.nombre : 'N/A'}">ESTUDIANTE</span>
+										</td>
+										<td class="text-body"
+											th:text="${r.evento != null ? r.evento.titulo : 'Sin evento'}">Evento</td>
+										<td class="text-muted small"
+											th:text="${r.fechaHoraEntrada != null ? #temporals.format(r.fechaHoraEntrada, 'dd/MM/yyyy HH:mm') : '-'}">Fecha</td>
+										<td class="text-center pe-4"><span th:if="${r.asistio}"
+											class="badge bg-success bg-opacity-10 text-success border border-success-subtle px-2 py-1">
+												<i class="bi bi-check-circle me-1"></i>Asistió
+										</span> <span th:unless="${r.asistio}"
+											class="badge bg-danger bg-opacity-10 text-danger border border-danger-subtle px-2 py-1">
+												<i class="bi bi-x-circle me-1"></i>Falta
+										</span></td>
+									</tr>
+									<tr th:if="${#lists.isEmpty(resultados)}">
+										<td colspan="6" class="text-center py-4 text-muted">No se
+											encontraron registros con los criterios seleccionados.</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+
+			</div>
+		</main>
+
+		<footer th:replace="~{fragments/fragmentos :: pie-pagina}"></footer>
+	</div>
+
+	<script
+		src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+	<script th:inline="javascript">
+		document
+				.addEventListener(
+						"DOMContentLoaded",
+						function() {
+							const etiquetas = /*[[${metricas.etiquetas}]]*/[];
+							const presentes = /*[[${metricas.presentes}]]*/[];
+							const ausentes = /*[[${metricas.ausentes}]]*/[];
+
+							const ctx = document
+									.getElementById('graficaReportes');
+							if (ctx) {
+								new Chart(
+										ctx,
+										{
+											type : 'bar',
+											data : {
+												labels : etiquetas.length ? etiquetas
+														: [ 'Sin datos' ],
+												datasets : [
+														{
+															label : 'Asistieron',
+															data : presentes.length ? presentes
+																	: [ 0 ],
+															backgroundColor : 'rgba(25, 135, 84, 0.8)',
+															borderRadius : 6
+														},
+														{
+															label : 'Faltas',
+															data : ausentes.length ? ausentes
+																	: [ 0 ],
+															backgroundColor : 'rgba(220, 53, 69, 0.75)',
+															borderRadius : 6
+														} ]
+											},
+											options : {
+												responsive : true,
+												maintainAspectRatio : false,
+												plugins : {
+													legend : {
+														position : 'top'
+													}
+												},
+												scales : {
+													y : {
+														beginAtZero : true,
+														ticks : {
+															precision : 0
+														}
+													}
+												}
+											}
+										});
+							}
+						});
+	</script>
+</body>
+</html>

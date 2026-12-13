@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head th:replace="~{fragments/fragmentos :: head}"></head>
+<body class="d-flex min-vh-100">
+
+	<nav th:replace="~{fragments/fragmentos :: sidebar}"></nav>
+
+	<div class="flex-grow-1 d-flex flex-column bg-body-tertiary"
+		style="min-width: 0;">
+		<header th:replace="~{fragments/fragmentos :: topbar}"></header>
+
+		<main class="p-4 flex-grow-1">
+			<div class="container-fluid">
+
+				<!-- Encabezado Dasher -->
+				<div class="card text-white border-0 shadow-sm mb-4 rounded-4"
+					style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+					<div
+						class="card-body p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+						<div>
+							<h3 class="mb-1 fw-bold" style="letter-spacing: 1px;">
+								<i class="bi bi-qr-code-scan text-success me-2"></i>Códigos QR
+								de Acceso
+							</h3>
+							<p class="mb-0 text-white-50 small">Generación, cifrado y
+								verificación de pases de entrada</p>
+						</div>
+						<a th:href="@{/qr/nuevoQR}"
+							sec:authorize="hasAnyAuthority('ADMINISTRADOR', 'ORGANIZADOR')"
+							class="btn btn-primary fw-bold shadow-sm"> <i
+							class="bi bi-qr-code me-1"></i> Generar Código QR
+						</a>
+					</div>
+				</div>
+
+				<!-- Alertas -->
+				<div th:if="${msg != null}"
+					class="alert alert-success alert-dismissible fade show shadow-sm border-0"
+					role="alert">
+					<i class="bi bi-check-circle-fill me-2"></i><span th:text="${msg}"></span>
+					<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+				</div>
+				<div th:if="${msgError != null}"
+					class="alert alert-danger alert-dismissible fade show shadow-sm border-0"
+					role="alert">
+					<i class="bi bi-exclamation-triangle-fill me-2"></i><span
+						th:text="${msgError}"></span>
+					<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+				</div>
+
+				<!-- Buscar / Validar Acceso QR -->
+				<div class="card border-0 shadow-sm mb-4 bg-body">
+					<div
+						class="card-header bg-transparent border-bottom pt-3 pb-0 px-4">
+						<ul class="nav nav-tabs card-header-tabs" id="qrTabs"
+							role="tablist">
+							<li class="nav-item" role="presentation">
+								<button class="nav-link active fw-semibold" id="buscar-tab"
+									data-bs-toggle="tab" data-bs-target="#buscar" type="button"
+									role="tab">
+									<i class="bi bi-search me-1"></i> Buscar QR
+								</button>
+							</li>
+							<li class="nav-item" role="presentation"
+								sec:authorize="hasAnyAuthority('ADMINISTRADOR', 'ORGANIZADOR')">
+								<button class="nav-link fw-semibold" id="validar-tab"
+									data-bs-toggle="tab" data-bs-target="#validar" type="button"
+									role="tab">
+									<i class="bi bi-qr-code-scan me-1"></i> Verificar / Escanear
+									Acceso
+								</button>
+							</li>
+						</ul>
+					</div>
+					<div class="card-body p-4">
+						<div class="tab-content" id="qrTabsContent">
+
+							<!-- Tab Buscar -->
+							<div class="tab-pane fade show active" id="buscar"
+								role="tabpanel">
+								<form th:action="@{/qr/buscar}" method="get"
+									class="row g-3 align-items-end">
+									<div class="col-md-6">
+										<label class="form-label fw-semibold text-muted small">Estudiante
+											o Evento</label> <input type="text"
+											class="form-control bg-body-tertiary border-0" name="query"
+											placeholder="Buscar por nombre, matrícula o título...">
+									</div>
+									<div class="col-md-4">
+										<label class="form-label fw-semibold text-muted small">Estado
+											de Uso</label> <select class="form-select bg-body-tertiary border-0"
+											name="fueUsado">
+											<option value="">Todos</option>
+											<option value="false">Disponibles (Sin usar)</option>
+											<option value="true">Usados</option>
+										</select>
+									</div>
+									<div class="col-md-2 d-grid">
+										<button type="submit" class="btn btn-primary fw-bold">
+											<i class="bi bi-search me-1"></i> Buscar
+										</button>
+									</div>
+								</form>
+							</div>
+
+							<!-- Tab Validar QR -->
+							<div class="tab-pane fade" id="validar" role="tabpanel">
+								<div class="row g-4 align-items-center">
+
+									<!-- Columna Cámara -->
+									<div class="col-md-5 text-center">
+										<div id="reader"
+											class="border rounded-4 overflow-hidden bg-body-tertiary shadow-sm mx-auto"
+											style="max-width: 300px;"></div>
+										<div class="mt-2 d-flex justify-content-center gap-2">
+											<button type="button" id="btnIniciarCamara"
+												class="btn btn-sm btn-outline-primary rounded-pill px-3">
+												<i class="bi bi-camera-video me-1"></i>Abrir Cámara
+											</button>
+											<button type="button" id="btnDetenerCamara"
+												class="btn btn-sm btn-outline-danger rounded-pill px-3 d-none">
+												<i class="bi bi-stop-circle me-1"></i>Detener
+											</button>
+										</div>
+									</div>
+
+									<!-- Columna Formulario Hash -->
+									<div class="col-md-7">
+										<form id="formValidarQR" th:action="@{/qr/validar}"
+											method="post" class="row g-3">
+											<div class="col-12">
+												<label class="form-label fw-semibold text-muted small">
+													Código Hash del QR (Escaneo automático o manual) </label> <input
+													type="text" id="inputCodigoHash"
+													class="form-control bg-body-tertiary border-0"
+													name="codigoHash" placeholder="Apunta el QR a la cámara"
+													required>
+											</div>
+											<div class="col-12 d-grid">
+												<button type="submit"
+													class="btn btn-success fw-bold text-white shadow-sm">
+													<i class="bi bi-check2-circle me-1"></i> Validar Entrada y
+													Registrar Asistencia
+												</button>
+											</div>
+										</form>
+									</div>
+
+								</div>
+							</div>
+
+						</div>
+					</div>
+				</div>
+
+				<!-- Tabla -->
+				<div class="card border-0 shadow-sm bg-body">
+					<div class="card-body p-0">
+						<div class="table-responsive">
+							<table class="table table-hover align-middle mb-0">
+								<thead class="table-light text-muted text-uppercase"
+									style="font-size: 0.85rem;">
+									<tr>
+										<th class="ps-4">ID</th>
+										<th class="text-center">QR</th>
+										<th>Participante</th>
+										<th>Evento</th>
+										<th class="text-center">Expiración</th>
+										<th class="text-center">Estado</th>
+										<th class="text-center pe-4">Acción</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr th:each="tmpQR : ${listaQR}">
+										<td class="ps-4 fw-bold text-muted" th:text="${tmpQR.id}"></td>
+										<td class="text-center"><img
+											th:if="${tmpQR.qrImagenBase64Url != null}"
+											th:src="${tmpQR.qrImagenBase64Url}" alt="QR"
+											style="width: 55px; height: 55px;"
+											class="border rounded p-1 bg-white"></td>
+										<td>
+											<div class="fw-semibold text-body"
+												th:text="${tmpQR.inscripcion.usuario != null ? tmpQR.inscripcion.usuario.nombreCompleto : '-'}"></div>
+											<small class="text-muted"
+											th:if="${tmpQR.inscripcion.usuario != null}"
+											th:text="'No. Control: ' + ${tmpQR.inscripcion.usuario.numeroControl}"></small>
+										</td>
+										<td class="text-primary fw-medium"
+											th:text="${tmpQR.inscripcion.evento.titulo}"></td>
+										<td class="text-center"><span
+											class="badge bg-body-secondary text-body border"
+											th:text="${#temporals.format(tmpQR.fechaExpiracion, 'dd/MM/yyyy HH:mm')}"></span>
+										</td>
+
+										<td class="text-center"><span th:if="${tmpQR.fueUsado}"
+											class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary-subtle px-2 py-1">
+												Usado </span> <span
+											th:if="${!tmpQR.fueUsado and tmpQR.fechaExpiracion != null and tmpQR.fechaExpiracion.isBefore(#temporals.createNow())}"
+											class="badge bg-danger bg-opacity-10 text-danger border border-danger-subtle px-2 py-1">
+												Expirado </span> <span
+											th:if="${!tmpQR.fueUsado and (tmpQR.fechaExpiracion == null or !tmpQR.fechaExpiracion.isBefore(#temporals.createNow()))}"
+											class="badge bg-success bg-opacity-10 text-success border border-success-subtle px-2 py-1">
+												Disponible </span></td>
+
+										<td class="text-center pe-4">
+											<div class="btn-group shadow-sm">
+												<a th:href="@{/qr/detalle/{id}(id=${tmpQR.id})}"
+													class="btn btn-sm btn-light border"
+													title="Ver QR completo y Hash"> <i class="bi bi-eye"></i>
+												</a> <a
+													sec:authorize="hasAnyAuthority('ADMINISTRADOR', 'ORGANIZADOR')"
+													th:href="@{/qr/editar/{id}(id=${tmpQR.id})}"
+													class="btn btn-sm btn-light border text-primary"
+													title="Editar"> <i class="bi bi-pencil"></i>
+												</a> <a
+													sec:authorize="hasAnyAuthority('ADMINISTRADOR', 'ORGANIZADOR')"
+													th:href="@{/qr/eliminar(id=${tmpQR.id})}"
+													class="btn btn-sm btn-light border text-danger"
+													title="Eliminar"
+													onclick="return confirm('¿Eliminar este código QR?');">
+													<i class="bi bi-trash"></i>
+												</a>
+											</div>
+										</td>
+									</tr>
+									<tr th:if="${#lists.isEmpty(listaQR)}">
+										<td colspan="7" class="text-center text-muted py-4">No
+											hay códigos QR generados todavía.</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+
+			</div>
+		</main>
+
+		<footer th:replace="~{fragments/fragmentos :: pie-pagina}"></footer>
+	</div>
+
+	<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+	<script>
+		document.addEventListener("DOMContentLoaded", function() {
+			let html5QrCode = null;
+			const btnIniciar = document.getElementById("btnIniciarCamara");
+			const btnDetener = document.getElementById("btnDetenerCamara");
+			const inputHash = document.getElementById("inputCodigoHash");
+			const formValidar = document.getElementById("formValidarQR");
+
+			if (btnIniciar) {
+				btnIniciar.addEventListener("click", function() {
+					html5QrCode = new Html5Qrcode("reader");
+					html5QrCode.start(
+						{ facingMode: "environment" },
+						{ fps: 10, qrbox: { width: 220, height: 220 } },
+						(decodedText) => {
+							inputHash.value = decodedText;
+							html5QrCode.stop().then(() => {
+								formValidar.submit();
+							});
+						},
+						(errorMessage) => { }
+					).then(() => {
+						btnIniciar.classList.add("d-none");
+						btnDetener.classList.remove("d-none");
+					}).catch(err => {
+						alert("No se pudo acceder a la cámara: " + err);
+					});
+				});
+			}
+
+			if (btnDetener) {
+				btnDetener.addEventListener("click", function() {
+					if (html5QrCode) {
+						html5QrCode.stop().then(() => {
+							btnIniciar.classList.remove("d-none");
+							btnDetener.classList.add("d-none");
+						});
+					}
+				});
+			}
+		});
+	</script>
+</body>
+</html>

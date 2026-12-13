@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/fragmentos :: head}"></head>
+<body class="d-flex min-vh-100">
+
+	<nav th:replace="~{fragments/fragmentos :: sidebar}"></nav>
+
+	<div class="flex-grow-1 d-flex flex-column bg-body-tertiary"
+		style="min-width: 0;">
+		<header th:replace="~{fragments/fragmentos :: topbar}"></header>
+
+		<main class="p-4 flex-grow-1">
+			<div class="container-fluid">
+				<div class="row justify-content-center">
+					<div class="col-lg-7 col-md-9">
+
+						<div class="card text-white border-0 shadow-sm mb-4 rounded-4"
+							style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+							<div
+								class="card-body p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+								<h3 class="mb-0 fw-bold" style="letter-spacing: 1px;">
+									<i class="bi bi-shield-plus text-success me-2"></i> <span
+										th:text="${tipoUsuario.id == null} ? 'Nuevo Tipo de Usuario' : 'Editar Tipo de Usuario'">Nuevo
+										Tipo</span>
+								</h3>
+								<a th:href="@{/tipoUsuario/listaTipoUsuario}"
+									class="btn btn-outline-light fw-semibold shadow-sm"> <i
+									class="bi bi-arrow-left me-1"></i> Regresar
+								</a>
+							</div>
+						</div>
+
+						<div class="card shadow-sm border-0 bg-body">
+							<div class="card-body p-4 p-md-5">
+								<form th:action="@{/tipoUsuario/guardar}" method="POST"
+									th:object="${tipoUsuario}">
+									<input type="hidden" th:field="*{id}">
+
+									<div class="mb-3">
+										<label for="nombre" class="form-label fw-bold text-muted">Nombre
+											del Rol / Tipo</label> <select class="form-select" id="nombre"
+											th:field="*{nombre}" required>
+											<option value="" disabled selected>Seleccione un
+												rol...</option>
+											<option value="ESTUDIANTE">ESTUDIANTE</option>
+											<option value="DOCENTE">DOCENTE</option>
+											<option value="ADMINISTRADOR">ADMINISTRADOR</option>
+											<option value="ORGANIZADOR">ORGANIZADOR</option>
+											<option value="INVITADO">INVITADO</option>
+										</select>
+									</div>
+
+									<div class="mb-3">
+										<label for="descripcion" class="form-label fw-bold text-muted">Descripción
+											de Responsabilidades</label>
+										<textarea class="form-control" id="descripcion" rows="3"
+											th:field="*{descripcion}"
+											placeholder="Describe los permisos y alcance de este rol..."></textarea>
+									</div>
+
+									<div class="mb-4">
+										<label for="estatus" class="form-label fw-bold text-muted">Estatus</label>
+										<select class="form-select" id="estatus" th:field="*{estatus}">
+											<option value="1">Activo (1)</option>
+											<option value="0">Inactivo (0)</option>
+										</select>
+									</div>
+
+									<hr class="my-4">
+									<div class="d-flex justify-content-end gap-2">
+										<a th:href="@{/tipoUsuario/listaTipoUsuario}"
+											class="btn btn-outline-secondary px-4 fw-semibold">Cancelar</a>
+										<button type="submit"
+											class="btn btn-primary px-4 fw-bold shadow-sm">
+											<i class="bi bi-save me-2"></i>Guardar Tipo
+										</button>
+									</div>
+								</form>
+							</div>
+						</div>
+
+					</div>
+				</div>
+			</div>
+		</main>
+
+		<footer th:replace="~{fragments/fragmentos :: pie-pagina}"></footer>
+	</div>
+</body>
+</html>

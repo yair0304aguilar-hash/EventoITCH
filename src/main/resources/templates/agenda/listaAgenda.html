@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/fragmentos :: head}"></head>
+<body class="d-flex min-vh-100">
+
+	<!-- MENÚ LATERAL -->
+	<nav th:replace="~{fragments/fragmentos :: sidebar}"></nav>
+
+	<!-- CONTENEDOR PRINCIPAL -->
+	<div class="flex-grow-1 d-flex flex-column bg-body-tertiary"
+		style="min-width: 0;">
+
+		<!-- BARRA SUPERIOR -->
+		<header th:replace="~{fragments/fragmentos :: topbar}"></header>
+
+		<main class="p-4 flex-grow-1">
+			<div class="container-fluid">
+
+				<!-- Encabezado  Dasher -->
+				<div class="card text-white border-0 shadow-sm mb-4 rounded-4"
+					style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+					<div
+						class="card-body p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+						<div>
+							<h3 class="mb-1 fw-bold" style="letter-spacing: 1px;">
+								<i class="bi bi-calendar-event-fill text-success me-2"></i>Agenda
+								de Eventos
+							</h3>
+							<p class="mb-0 text-white-50 small">Control de fechas,
+								horarios y reservaciones de espacios</p>
+						</div>
+						<a th:href="@{/agenda/nuevaAgenda}"
+							class="btn btn-primary fw-semibold shadow-sm"> <i
+							class="bi bi-calendar-plus me-1"></i> Agendar Evento
+						</a>
+					</div>
+				</div>
+
+				<!-- Alertas -->
+				<div th:if="${msg != null}"
+					class="alert alert-success alert-dismissible fade show shadow-sm border-0"
+					role="alert" th:text="${msg}"></div>
+				<div th:if="${msgError != null}"
+					class="alert alert-danger alert-dismissible fade show shadow-sm border-0"
+					role="alert" th:text="${msgError}"></div>
+
+				<!-- Buscador con Pestañas  -->
+				<div class="card border-0 shadow-sm mb-4 bg-body">
+					<div
+						class="card-header bg-transparent border-bottom pt-3 pb-0 px-4">
+						<ul class="nav nav-tabs card-header-tabs" id="busquedaTabs"
+							role="tablist">
+							<li class="nav-item" role="presentation">
+								<button class="nav-link active fw-semibold" id="general-tab"
+									data-bs-toggle="tab" data-bs-target="#general" type="button"
+									role="tab">
+									<i class="bi bi-search me-1"></i> General
+								</button>
+							</li>
+							<li class="nav-item" role="presentation">
+								<button class="nav-link fw-semibold" id="fechas-tab"
+									data-bs-toggle="tab" data-bs-target="#fechas" type="button"
+									role="tab">
+									<i class="bi bi-calendar-range me-1"></i> Por Fechas
+								</button>
+							</li>
+							<li class="nav-item" role="presentation">
+								<button class="nav-link fw-semibold" id="horas-tab"
+									data-bs-toggle="tab" data-bs-target="#horas" type="button"
+									role="tab">
+									<i class="bi bi-clock-history me-1"></i> Por Horas
+								</button>
+							</li>
+						</ul>
+					</div>
+					<div class="card-body p-4">
+						<div class="tab-content" id="busquedaTabsContent">
+
+							<!-- Tab General -->
+							<div class="tab-pane fade show active" id="general"
+								role="tabpanel">
+								<form th:action="@{/agenda/buscar}" method="get"
+									class="row g-2 align-items-center">
+									<div class="col-md-10">
+										<input type="text"
+											class="form-control bg-body-tertiary border-0" name="query"
+											placeholder="Buscar por Evento, Espacio...">
+									</div>
+									<div class="col-md-2 d-grid">
+										<button type="submit" class="btn btn-primary fw-bold">Buscar</button>
+									</div>
+								</form>
+							</div>
+
+							<!-- Tab Fechas -->
+							<div class="tab-pane fade" id="fechas" role="tabpanel">
+								<form th:action="@{/agenda/buscar}" method="get"
+									class="row g-3 align-items-end">
+									<div class="col-md-5">
+										<label class="form-label fw-semibold text-muted small">Desde
+											(Fecha inicio)</label> <input type="date"
+											class="form-control bg-body-tertiary border-0"
+											name="fechaInicio" required>
+									</div>
+									<div class="col-md-5">
+										<label class="form-label fw-semibold text-muted small">Hasta
+											(Fecha fin)</label> <input type="date"
+											class="form-control bg-body-tertiary border-0"
+											name="fechaFin" required>
+									</div>
+									<div class="col-md-2 d-grid">
+										<button type="submit" class="btn btn-primary fw-bold">Filtrar
+											Fechas</button>
+									</div>
+								</form>
+							</div>
+
+							<!-- Tab Horas -->
+							<div class="tab-pane fade" id="horas" role="tabpanel">
+								<form th:action="@{/agenda/buscar}" method="get"
+									class="row g-3 align-items-end">
+									<div class="col-md-5">
+										<label class="form-label fw-semibold text-muted small">Desde
+											(Hora inicio)</label> <input type="time"
+											class="form-control bg-body-tertiary border-0"
+											name="horaInicio" required>
+									</div>
+									<div class="col-md-5">
+										<label class="form-label fw-semibold text-muted small">Hasta
+											(Hora fin)</label> <input type="time"
+											class="form-control bg-body-tertiary border-0" name="horaFin"
+											required>
+									</div>
+									<div class="col-md-2 d-grid">
+										<button type="submit" class="btn btn-primary fw-bold">Filtrar
+											Horas</button>
+									</div>
+								</form>
+							</div>
+
+						</div>
+					</div>
+				</div>
+
+				<!-- Tabla de Agenda -->
+				<div class="card border-0 shadow-sm bg-body">
+					<div class="card-body p-0">
+						<div class="table-responsive">
+							<table class="table table-hover align-middle mb-0">
+								<thead class="table-light text-muted text-uppercase"
+									style="font-size: 0.85rem;">
+									<tr>
+										<th class="ps-4">ID</th>
+										<th>Evento</th>
+										<th>Espacio</th>
+										<th class="text-center">Fecha Inicio</th>
+										<th class="text-center">Fecha Fin</th>
+										<th class="text-center">Horario</th>
+										<th class="text-center">Estado</th>
+										<th class="text-center pe-4">Acción</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr th:each="tmpAgenda : ${listaAgendas}">
+										<td class="ps-4 fw-bold text-muted" th:text="${tmpAgenda.id}"></td>
+										<td class="fw-semibold text-primary"
+											th:text="${tmpAgenda.evento.titulo}"></td>
+										<td class="text-body" th:text="${tmpAgenda.espacio.nombre}"></td>
+
+										<!-- Formateo de Fecha Inicio y Fecha Fin -->
+										<td class="text-center"><span
+											class="badge bg-body-secondary text-body border"
+											th:text="${#temporals.format(tmpAgenda.fechaInicio, 'dd/MM/yyyy')}"></span>
+										</td>
+										<td class="text-center"><span
+											class="badge bg-body-secondary text-body border"
+											th:text="${#temporals.format(tmpAgenda.fechaFin, 'dd/MM/yyyy')}"></span>
+										</td>
+
+										<!-- Formateo de LocalTime -->
+										<td class="text-center text-muted small fw-medium"><i
+											class="bi bi-clock me-1"></i> <span
+											th:text="${#temporals.format(tmpAgenda.horaInicio, 'HH:mm')}"></span>
+											- <span
+											th:text="${#temporals.format(tmpAgenda.horaFin, 'HH:mm')}"></span>
+										</td>
+
+										<!-- Estado -->
+										<td class="text-center"><span
+											th:if="${tmpAgenda.estadoDisponibilidad == 'CONFIRMADO'}"
+											class="badge bg-success bg-opacity-10 text-success border border-success-subtle px-2 py-1">Confirmado</span>
+											<span
+											th:if="${tmpAgenda.estadoDisponibilidad == 'RESERVADO'}"
+											class="badge bg-warning bg-opacity-10 text-warning border border-warning-subtle px-2 py-1">Reservado</span>
+											<span
+											th:if="${tmpAgenda.estadoDisponibilidad == 'CANCELADO'}"
+											class="badge bg-danger bg-opacity-10 text-danger border border-danger-subtle px-2 py-1">Cancelado</span>
+										</td>
+
+										<!-- Acciones -->
+										<td class="text-center pe-4">
+											<div class="btn-group shadow-sm">
+												<a th:href="@{/agenda/detalle/{id}(id=${tmpAgenda.id})}"
+													class="btn btn-sm btn-light border" title="Ver detalle">
+													<i class="bi bi-eye"></i>
+												</a> <a th:href="@{/agenda/editar/{id}(id=${tmpAgenda.id})}"
+													class="btn btn-sm btn-light border text-primary"
+													title="Editar"> <i class="bi bi-pencil"></i>
+												</a> <a th:href="@{/agenda/eliminar(id=${tmpAgenda.id})}"
+													class="btn btn-sm btn-light border text-danger"
+													title="Eliminar"> <i class="bi bi-trash"></i>
+												</a>
+											</div>
+										</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+
+			</div>
+		</main>
+
+		<!-- PIE DE PÁGINA -->
+		<footer th:replace="~{fragments/fragmentos :: pie-pagina}"></footer>
+	</div>
+
+</body>
+</html>

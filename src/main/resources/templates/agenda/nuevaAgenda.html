@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head th:replace="~{fragments/fragmentos :: head}"></head>
+<body class="d-flex min-vh-100">
+
+	<nav th:replace="~{fragments/fragmentos :: sidebar}"></nav>
+
+	<div class="flex-grow-1 d-flex flex-column bg-body-tertiary"
+		style="min-width: 0;">
+		<header th:replace="~{fragments/fragmentos :: topbar}"></header>
+
+		<main class="p-4 flex-grow-1">
+			<div class="container-fluid">
+				<div class="row justify-content-center">
+					<div class="col-lg-8 col-md-10">
+
+						<!-- Encabezado Dasher -->
+						<div class="card text-white border-0 shadow-sm mb-4 rounded-4"
+							style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+							<div
+								class="card-body p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+								<h3 class="mb-0 fw-bold" style="letter-spacing: 1px;">
+									<i class="bi bi-calendar-plus-fill text-success me-2"></i> <span
+										th:text="${agenda.id == null} ? 'Registrar Agenda' : 'Editar Agenda'">Registrar
+										/ Editar Agenda</span>
+								</h3>
+								<a th:href="@{/agenda/listaAgenda}"
+									class="btn btn-outline-light fw-semibold shadow-sm"> <i
+									class="bi bi-arrow-left me-1"></i> Regresar
+								</a>
+							</div>
+						</div>
+
+						<!-- Alertas de validación -->
+						<div th:if="${msgError != null}"
+							class="alert alert-danger alert-dismissible fade show shadow-sm border-0"
+							role="alert">
+							<i class="bi bi-exclamation-triangle-fill me-2"></i><span
+								th:text="${msgError}"></span>
+							<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+						</div>
+
+						<!-- Tarjeta -->
+						<div class="card shadow-sm border-0 bg-body">
+							<div class="card-body p-4 p-md-5">
+								<form th:action="@{/agenda/guardar}" method="POST"
+									th:object="${agenda}">
+									<input type="hidden" th:field="*{id}">
+
+									<div class="row g-3">
+
+										<!-- Selección de Evento -->
+										<div class="col-md-12 mb-3">
+											<label for="evento" class="form-label fw-bold text-muted">Evento
+												a Agendar</label>
+											<div class="input-group">
+												<span class="input-group-text bg-body-tertiary"><i
+													class="bi bi-calendar-event"></i></span> <select
+													class="form-select" id="evento" th:field="*{evento.id}"
+													required>
+													<option value="" disabled selected>Seleccione un
+														evento...</option>
+													<option th:each="ev : ${eventos}" th:value="${ev.id}"
+														th:text="${ev.titulo}"
+														th:data-espacio="${ev.espacio != null ? ev.espacio.id : ''}">
+													</option>
+												</select>
+											</div>
+										</div>
+
+										<!-- Selección de Espacio -->
+										<div class="col-md-12 mb-3">
+											<label for="espacio" class="form-label fw-bold text-muted">
+												Espacio Físico <small class="fw-normal text-primary">(Se
+													carga el del evento; puedes cambiarlo si ya está ocupado)</small>
+											</label>
+											<div class="input-group">
+												<span class="input-group-text bg-body-tertiary"><i
+													class="bi bi-geo-alt"></i></span> <select class="form-select"
+													id="espacio" th:field="*{espacio.id}" required>
+													<option value="" disabled selected>Seleccione un
+														espacio...</option>
+													<option th:each="esp : ${espacios}" th:value="${esp.id}"
+														th:text="${esp.nombre} + ' (' + ${esp.capacidad} + ' pers.)'"></option>
+												</select>
+											</div>
+										</div>
+
+										<!-- Fecha de Inicio -->
+										<div class="col-md-6 mb-3">
+											<label for="fechaInicio"
+												class="form-label fw-bold text-muted">Fecha de
+												Inicio</label>
+											<div class="input-group">
+												<span class="input-group-text bg-body-tertiary"><i
+													class="bi bi-calendar-date"></i></span> <input type="date"
+													class="form-control" id="fechaInicio"
+													th:field="*{fechaInicio}"
+													th:min="${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}"
+													required>
+											</div>
+										</div>
+
+										<!-- Fecha Final -->
+										<div class="col-md-6 mb-3">
+											<label for="fechaFin" class="form-label fw-bold text-muted">Fecha
+												Final</label>
+											<div class="input-group">
+												<span class="input-group-text bg-body-tertiary"><i
+													class="bi bi-calendar-check"></i></span> <input type="date"
+													class="form-control" id="fechaFin" th:field="*{fechaFin}"
+													th:min="${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}"
+													required>
+											</div>
+										</div>
+
+										<!-- Excepción de Fin de Semana -->
+										<div class="col-md-12 mb-2"
+											sec:authorize="hasAuthority('ADMINISTRADOR')">
+											<div
+												class="form-check form-switch p-3 rounded-3 bg-warning bg-opacity-10 border border-warning-subtle">
+												<input class="form-check-input ms-0 me-2" type="checkbox"
+													id="excepcionFinSemana" name="excepcionFinSemana"
+													value="true"> <label
+													class="form-check-label fw-semibold text-body"
+													for="excepcionFinSemana"> <i
+													class="bi bi-shield-exclamation text-warning me-1"></i>
+													Habilitar excepción de Administrador para agendar en sábado
+													o domingo
+												</label>
+											</div>
+										</div>
+
+										<!-- Hora Inicio -->
+										<div class="col-md-6 mb-3">
+											<label for="horaInicio" class="form-label fw-bold text-muted">Hora
+												de Inicio</label>
+											<div class="input-group">
+												<span class="input-group-text bg-body-tertiary"><i
+													class="bi bi-clock"></i></span> <input type="time"
+													class="form-control" id="horaInicio"
+													th:field="*{horaInicio}" required>
+											</div>
+										</div>
+
+										<!-- Hora Fin -->
+										<div class="col-md-6 mb-3">
+											<label for="horaFin" class="form-label fw-bold text-muted">Hora
+												de Finalización</label>
+											<div class="input-group">
+												<span class="input-group-text bg-body-tertiary"><i
+													class="bi bi-clock-history"></i></span> <input type="time"
+													class="form-control" id="horaFin" th:field="*{horaFin}"
+													required>
+											</div>
+										</div>
+
+										<!-- Estado de Disponibilidad -->
+										<div class="col-md-12 mb-3">
+											<label for="estadoDisponibilidad"
+												class="form-label fw-bold text-muted"> Estado de
+												Disponibilidad </label>
+											<div class="input-group">
+												<span class="input-group-text bg-body-tertiary"><i
+													class="bi bi-check-circle"></i></span> <select class="form-select"
+													id="estadoDisponibilidad"
+													th:field="*{estadoDisponibilidad}">
+													<option value="CONFIRMADO">Confirmado</option>
+													<option value="RESERVADO">Reservado</option>
+													<option value="CANCELADO">Cancelado</option>
+												</select>
+											</div>
+										</div>
+									</div>
+
+									<hr class="my-4">
+									<div class="d-flex justify-content-end gap-2">
+										<a th:href="@{/agenda/listaAgenda}"
+											class="btn btn-outline-secondary px-4 fw-semibold">Cancelar</a>
+										<button type="submit"
+											class="btn btn-primary px-4 fw-bold shadow-sm">
+											<i class="bi bi-save me-2"></i>Guardar Agenda
+										</button>
+									</div>
+								</form>
+							</div>
+						</div>
+
+					</div>
+				</div>
+			</div>
+		</main>
+
+		<footer th:replace="~{fragments/fragmentos :: pie-pagina}"></footer>
+	</div>
+
+	<script>
+		document
+				.addEventListener(
+						"DOMContentLoaded",
+						function() {
+							const selectEvento = document
+									.getElementById("evento");
+							const selectEspacio = document
+									.getElementById("espacio");
+							const inputFechaInicio = document
+									.getElementById("fechaInicio");
+							const inputFechaFin = document
+									.getElementById("fechaFin");
+
+							function actualizarEspacio() {
+								const opcionSeleccionada = selectEvento.options[selectEvento.selectedIndex];
+								if (opcionSeleccionada) {
+									const idEspacioVinculado = opcionSeleccionada
+											.getAttribute("data-espacio");
+									if (idEspacioVinculado) {
+										selectEspacio.value = idEspacioVinculado;
+									}
+								}
+							}
+
+							function actualizarMinFechaFin() {
+								if (inputFechaInicio.value) {
+									inputFechaFin.min = inputFechaInicio.value;
+									if (inputFechaFin.value
+											&& inputFechaFin.value < inputFechaInicio.value) {
+										inputFechaFin.value = inputFechaInicio.value;
+									}
+								}
+							}
+
+							selectEvento.addEventListener("change",
+									actualizarEspacio);
+							inputFechaInicio.addEventListener("change",
+									actualizarMinFechaFin);
+
+							if (selectEvento.value && !selectEspacio.value) {
+								actualizarEspacio();
+							}
+							if (inputFechaInicio.value) {
+								actualizarMinFechaFin();
+							}
+						});
+	</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+services:
+    db:
+        image: mysql:8.0
+        container_name: mysql_eventoitch
+        command: --lower-case-table-names=1
+        restart: always
+        environment:
+            MYSQL_DATABASE: eventostec
+            MYSQL_ROOT_PASSWORD: rootpassword123
+            TZ: America/Mexico_City
+        ports:
+            - "3307:3306"
+        volumes:
+            - mysql_data:/var/lib/mysql
+
+    app:
+        build: .
+        container_name: app_eventoitch
+        restart: always
+        depends_on:
+            - db
+        ports:
+            - "8080:8080"
+        environment:
+            DB_URL: jdbc:mysql://db:3306/eventostec?useSSL=false&serverTimezone=America/Mexico_City&allowPublicKeyRetrieval=true
+            DB_USER_NAME: root
+            DB_PASSWORD: rootpassword123
+            APP_UPLOAD_DIR: /app/uploads
+            TZ: America/Mexico_City
+        volumes:
+            - uploads_data:/app/uploads
+
+volumes:
+    mysql_data:
+    uploads_data:

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head th:replace="~{fragments/fragmentos :: head}"></head>
+<body class="d-flex min-vh-100">
+
+	<nav th:replace="~{fragments/fragmentos :: sidebar}"></nav>
+
+	<div class="flex-grow-1 d-flex flex-column bg-body-tertiary"
+		style="min-width: 0;">
+		<header th:replace="~{fragments/fragmentos :: topbar}"></header>
+
+		<main class="p-4 flex-grow-1">
+			<div class="container-fluid">
+
+				<!-- Encabezado Dasher -->
+				<div class="card text-white border-0 shadow-sm mb-4 rounded-4"
+					style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+					<div
+						class="card-body p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+						<div>
+							<h3 class="mb-1 fw-bold" style="letter-spacing: 1px;">
+								<i class="bi bi-person-check-fill text-success me-2"></i>Control
+								de Asistencia
+							</h3>
+							<p class="mb-0 text-white-50 small">Registro y verificación
+								de entrada agrupados por evento</p>
+						</div>
+						<a th:href="@{/asistencia/nuevaAsistencia}"
+							sec:authorize="hasAnyAuthority('ADMINISTRADOR', 'ORGANIZADOR')"
+							class="btn btn-primary fw-semibold shadow-sm"> <i
+							class="bi bi-check2-square me-1"></i> Registrar Asistencia
+						</a>
+					</div>
+				</div>
+
+				<!-- Alertas -->
+				<div th:if="${msg != null}"
+					class="alert alert-success alert-dismissible fade show shadow-sm border-0"
+					role="alert">
+					<i class="bi bi-check-circle-fill me-2"></i><span th:text="${msg}"></span>
+					<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+				</div>
+				<div th:if="${msgError != null}"
+					class="alert alert-danger alert-dismissible fade show shadow-sm border-0"
+					role="alert">
+					<i class="bi bi-exclamation-triangle-fill me-2"></i><span
+						th:text="${msgError}"></span>
+					<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+				</div>
+
+				<!-- Buscador y Filtros Combinados -->
+				<div class="card border-0 shadow-sm mb-4 bg-body rounded-4">
+					<div class="card-body p-4">
+						<form th:action="@{/asistencia/buscar}" method="get"
+							class="row g-3 align-items-end">
+							<div class="col-md-4">
+								<label class="form-label fw-semibold text-muted small">Participante
+									o Matrícula</label> <input type="text"
+									class="form-control bg-body-tertiary border-0" name="query"
+									th:value="${querySeleccionada}"
+									placeholder="Nombre o número de control...">
+							</div>
+							<div class="col-md-3">
+								<label class="form-label fw-semibold text-muted small">Evento</label>
+								<select class="form-select bg-body-tertiary border-0"
+									name="eventoId">
+									<option value="">Todos los eventos</option>
+									<option th:each="ev : ${eventos}" th:value="${ev.id}"
+										th:text="${ev.titulo}"
+										th:selected="${eventoIdSeleccionado != null and eventoIdSeleccionado == ev.id}">
+									</option>
+								</select>
+							</div>
+							<div class="col-md-2">
+								<label class="form-label fw-semibold text-muted small">Asistencia</label>
+								<select class="form-select bg-body-tertiary border-0"
+									name="estadoAsistencia">
+									<option value="">Todos</option>
+									<option value="SI" th:selected="${estadoSeleccionado == 'SI'}">Asistieron
+										(Sí)</option>
+									<option value="NO" th:selected="${estadoSeleccionado == 'NO'}">Faltas
+										(No)</option>
+								</select>
+							</div>
+							<div class="col-md-2">
+								<label class="form-label fw-semibold text-muted small">Método</label>
+								<select class="form-select bg-body-tertiary border-0"
+									name="metodo">
+									<option value="">Todos</option>
+									<option value="QR" th:selected="${metodoSeleccionado == 'QR'}">Código
+										QR</option>
+									<option value="MANUAL"
+										th:selected="${metodoSeleccionado == 'MANUAL'}">Manual</option>
+									<option value="SIN_REGISTRO"
+										th:selected="${metodoSeleccionado == 'SIN_REGISTRO'}">Sin
+										registro</option>
+								</select>
+							</div>
+							<div class="col-md-1 d-flex gap-1">
+								<button type="submit" class="btn btn-primary fw-bold w-100"
+									title="Filtrar">
+									<i class="bi bi-search"></i>
+								</button>
+								<a th:href="@{/asistencia/listaAsistencia}"
+									class="btn btn-outline-secondary" title="Limpiar filtros">
+									<i class="bi bi-arrow-counterclockwise"></i>
+								</a>
+							</div>
+						</form>
+					</div>
+				</div>
+
+				<!-- Sin registros -->
+				<div th:if="${#maps.isEmpty(asistenciasPorEvento)}"
+					class="card border-0 shadow-sm bg-body rounded-4">
+					<div class="card-body text-center text-muted py-5">
+						<i class="bi bi-inbox fs-1 d-block mb-2 opacity-50"></i> No hay
+						registros de asistencia con los criterios seleccionados.
+					</div>
+				</div>
+
+				<div class="accordion d-flex flex-column gap-3"
+					id="accordionAsistencias"
+					th:unless="${#maps.isEmpty(asistenciasPorEvento)}">
+
+					<div th:each="entry, iterStat : ${asistenciasPorEvento}"
+						class="accordion-item border-0 shadow-sm rounded-4 overflow-hidden bg-body">
+
+						<!-- Cabecera del Evento -->
+						<h2 class="accordion-header">
+							<button
+								class="accordion-button fw-bold py-3 px-4 bg-body text-body d-flex align-items-center justify-content-between"
+								type="button" data-bs-toggle="collapse"
+								th:data-bs-target="'#collapseEvento' + ${iterStat.index}"
+								aria-expanded="true">
+								<div
+									class="d-flex align-items-center flex-wrap gap-2 w-100 pe-3">
+									<span class="fs-5 text-primary"> <i
+										class="bi bi-calendar2-event me-2"></i><span
+										th:text="${entry.key}">Nombre del Evento</span>
+									</span>
+
+									<div class="ms-auto d-flex align-items-center gap-2">
+										<span
+											class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle rounded-pill px-3">
+											Total: <strong th:text="${#lists.size(entry.value)}">0</strong>
+										</span> <span
+											class="badge bg-success bg-opacity-10 text-success border border-success-subtle rounded-pill px-3">
+											Asistieron: <strong
+											th:text="${#lists.size(entry.value.?[asistio == true])}">0</strong>
+										</span> <span
+											class="badge bg-danger bg-opacity-10 text-danger border border-danger-subtle rounded-pill px-3">
+											Faltas: <strong
+											th:text="${#lists.size(entry.value.?[asistio != true])}">0</strong>
+										</span>
+									</div>
+								</div>
+							</button>
+						</h2>
+
+						<!-- Tabla del Evento -->
+						<div th:id="'collapseEvento' + ${iterStat.index}"
+							class="accordion-collapse collapse show">
+							<div class="accordion-body p-0 border-top">
+								<div class="table-responsive">
+									<table class="table table-hover align-middle mb-0">
+										<thead class="table-light text-muted text-uppercase"
+											style="font-size: 0.8rem;">
+											<tr>
+												<th class="ps-4" style="width: 70px;">ID</th>
+												<th>Participante</th>
+												<th class="text-center">Fecha / Día</th>
+												<th class="text-center">Método</th>
+												<th class="text-center">Asistió</th>
+												<th class="text-center pe-4" style="width: 140px;">Acción</th>
+											</tr>
+										</thead>
+										<tbody>
+											<tr th:each="tmpAsis : ${entry.value}">
+												<td class="ps-4 fw-bold text-muted" th:text="${tmpAsis.id}"></td>
+												<td>
+													<div class="fw-semibold text-body"
+														th:text="${tmpAsis.usuario != null ? tmpAsis.usuario.nombreCompleto : tmpAsis.estudiante}"></div>
+													<small class="text-muted"
+													th:if="${tmpAsis.usuario != null}"
+													th:text="'No. Control: ' + ${tmpAsis.usuario.numeroControl}"></small>
+												</td>
+												<td class="text-center"><span
+													class="badge bg-body-secondary text-body border"
+													th:text="${#temporals.format(tmpAsis.fechaHoraEntrada, 'dd/MM/yyyy HH:mm')}"></span>
+												</td>
+
+												<td class="text-center"><span
+													th:if="${tmpAsis.metodoValidacion == 'QR'}"
+													class="badge bg-info bg-opacity-10 text-info border border-info-subtle px-2 py-1">
+														<i class="bi bi-qr-code me-1"></i>QR
+												</span> <span th:if="${tmpAsis.metodoValidacion == 'MANUAL'}"
+													class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary-subtle px-2 py-1">
+														<i class="bi bi-pencil-square me-1"></i>Manual
+												</span> <span th:if="${tmpAsis.metodoValidacion == 'SIN_REGISTRO'}"
+													class="badge bg-warning bg-opacity-10 text-warning border border-warning-subtle px-2 py-1">
+														<i class="bi bi-clock-history me-1"></i>Sin registro
+												</span></td>
+
+												<td class="text-center"><span
+													th:if="${tmpAsis.asistio}"
+													class="badge bg-success bg-opacity-10 text-success border border-success-subtle px-3 py-1">
+														Sí </span> <span th:unless="${tmpAsis.asistio}"
+													class="badge bg-danger bg-opacity-10 text-danger border border-danger-subtle px-3 py-1">
+														No </span></td>
+
+												<td class="text-center pe-4">
+													<div class="btn-group shadow-sm">
+														<a th:href="@{/asistencia/detalle/{id}(id=${tmpAsis.id})}"
+															class="btn btn-sm btn-light border" title="Ver detalle">
+															<i class="bi bi-eye"></i>
+														</a> <a th:href="@{/asistencia/editar/{id}(id=${tmpAsis.id})}"
+															sec:authorize="hasAuthority('ADMINISTRADOR')"
+															class="btn btn-sm btn-light border text-primary"
+															title="Editar"> <i class="bi bi-pencil"></i>
+														</a> <a th:href="@{/asistencia/eliminar(id=${tmpAsis.id})}"
+															sec:authorize="hasAuthority('ADMINISTRADOR')"
+															class="btn btn-sm btn-light border text-danger"
+															title="Eliminar"
+															onclick="return confirm('¿Eliminar este registro de asistencia?');">
+															<i class="bi bi-trash"></i>
+														</a>
+													</div>
+												</td>
+											</tr>
+										</tbody>
+									</table>
+								</div>
+							</div>
+						</div>
+
+					</div>
+				</div>
+
+			</div>
+		</main>
+
+		<footer th:replace="~{fragments/fragmentos :: pie-pagina}"></footer>
+	</div>
+</body>
+</html>

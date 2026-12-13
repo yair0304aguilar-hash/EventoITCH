@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/fragmentos :: head}"></head>
+<body class="d-flex min-vh-100">
+
+	<nav th:replace="~{fragments/fragmentos :: sidebar}"></nav>
+
+	<div class="flex-grow-1 d-flex flex-column bg-body-tertiary"
+		style="min-width: 0;">
+		<header th:replace="~{fragments/fragmentos :: topbar}"></header>
+
+		<main class="p-4 flex-grow-1">
+			<div class="container-fluid">
+				<div class="row justify-content-center">
+					<div class="col-lg-8 col-md-10">
+
+						<!-- Encabezado  Dasher -->
+						<div class="card text-white border-0 shadow-sm mb-4 rounded-4"
+							style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+							<div
+								class="card-body p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+								<h3 class="mb-0 fw-bold" style="letter-spacing: 1px;">
+									<i class="bi bi-building text-success me-2"></i>Detalle del
+									Espacio
+								</h3>
+								<a th:href="@{/espacio/listaEspacio}"
+									class="btn btn-outline-light fw-semibold shadow-sm"> <i
+									class="bi bi-arrow-left me-1"></i> Regresar a la Lista
+								</a>
+							</div>
+						</div>
+
+						<div class="card shadow-sm border-0 bg-body">
+							<div class="card-header bg-transparent border-bottom py-3">
+								<h4 class="card-title text-body mb-0 fw-bold text-center"
+									th:text="${espacio.nombre}">Nombre del Espacio</h4>
+							</div>
+
+							<div class="card-body p-4 p-md-5">
+								<div class="text-center mb-4">
+									<img th:if="${espacio.fotoLugar != null}"
+										th:src="@{/img-espacios/{img}(img=${espacio.fotoLugar})}"
+										class="img-fluid rounded border shadow-sm"
+										alt="Foto del Espacio"
+										style="max-height: 300px; width: 100%; object-fit: cover;">
+									<img th:unless="${espacio.fotoLugar != null}"
+										th:src="@{/Imagenes/no-image.png}"
+										class="img-fluid rounded border shadow-sm bg-body-secondary p-3"
+										alt="Sin Imagen"
+										style="max-height: 300px; width: 100%; object-fit: cover;">
+								</div>
+
+								<ul class="list-group list-group-flush border rounded shadow-sm">
+
+									<li
+										class="list-group-item d-flex justify-content-between align-items-center px-4 py-3 bg-body-tertiary">
+										<span class="fw-bold text-muted"><i
+											class="bi bi-tags me-2"></i>Tipo:</span> <span
+										class="fw-bold text-body" th:text="${espacio.tipo}">AULA</span>
+									</li>
+
+									<li
+										class="list-group-item d-flex justify-content-between align-items-center px-4 py-3 bg-body">
+										<span class="fw-bold text-muted"><i
+											class="bi bi-people me-2"></i>Capacidad:</span> <span
+										class="badge bg-primary rounded-pill fs-6 px-3"
+										th:text="${espacio.capacidad} + ' Personas'">0</span>
+									</li>
+
+									<li
+										class="list-group-item d-flex justify-content-between align-items-center px-4 py-3 bg-body-tertiary">
+										<span class="fw-bold text-muted"><i
+											class="bi bi-geo-alt me-2"></i>Ubicación:</span> <span
+										class="fw-medium text-body"
+										th:text="${espacio.ubicacionFisica}">Edificio A</span>
+									</li>
+
+									<li
+										class="list-group-item d-flex justify-content-between align-items-center px-4 py-3 bg-body">
+										<span class="fw-bold text-muted"><i
+											class="bi bi-cloud-sun me-2"></i>¿Es al aire libre?:</span> <span
+										th:if="${espacio.esAlAireLibre}" class="text-success fw-bold">
+											<i class="bi bi-check-circle me-1"></i> Sí
+									</span> <span th:unless="${espacio.esAlAireLibre}"
+										class="text-danger fw-bold"> <i
+											class="bi bi-x-circle me-1"></i> No
+									</span>
+									</li>
+
+									<li
+										class="list-group-item d-flex justify-content-between align-items-center px-4 py-3 bg-body-tertiary">
+										<span class="fw-bold text-muted"><i
+											class="bi bi-activity me-2"></i>Disponibilidad:</span> <span
+										th:if="${espacio.estadoEspacio == 'DISPONIBLE'}"
+										class="badge bg-info bg-opacity-10 text-info border border-info-subtle rounded-pill px-3 py-2 fs-6">Disponible</span>
+										<span th:if="${espacio.estadoEspacio == 'MANTENIMIENTO'}"
+										class="badge bg-warning bg-opacity-10 text-warning border border-warning-subtle rounded-pill px-3 py-2 fs-6">Mantenimiento</span>
+									</li>
+
+								</ul>
+							</div>
+						</div>
+
+					</div>
+				</div>
+			</div>
+		</main>
+
+		<footer th:replace="~{fragments/fragmentos :: pie-pagina}"></footer>
+	</div>
+</body>
+</html>
