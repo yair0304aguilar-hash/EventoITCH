@@ -36,3 +36,4 @@ build/
 .env
 uploads/usuarios/*
 !uploads/usuarios/.gitkeep
+demo/
